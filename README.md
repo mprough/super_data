@@ -1,11 +1,11 @@
 # SuperData for Zen Cart
 
-**Download the install ZIP:** [SuperData-v3.0.18.zip](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-v3.0.18.zip). Extract it on your computer and follow the installation instructions below.
+**Download the install ZIP:** [SuperData-v3.0.19.zip](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-v3.0.19.zip). Extract it on your computer and follow the installation instructions below.
 
 
 SuperData adds modern, Google-ready structured data to Zen Cart. It generates Product and Offer JSON-LD, business identity markup, breadcrumbs, Facebook Open Graph metadata, and Twitter Cards without changing the visible product page.
 
-Current version: **3.0.18**
+Current version: **3.0.19**
 
 For the newest version, fixes, and downloads, check the [SuperData GitHub repository](https://github.com/mprough/super_data). Updates can appear on GitHub before the Zen Cart Plugin Library completes its approval process.
 
@@ -58,19 +58,9 @@ Always test on a development copy first. Back up the store files and database be
 
 ## Package layout
 
-```text
-files/
-|-- legacy/
-|   |-- YOUR_ADMIN/
-|   |-- includes/templates/YOUR_TEMPLATE/
-|   `-- sql/
-`-- zc_plugins/
-    `-- SuperData/v3.0.18/
-```
+The v3.0.19 ZIP contains only the Zen Cart 2.x Plugin Manager edition. The separate legacy source for Zen Cart 1.5.6 and 1.5.7 remains at v3.0.18. Do not upload legacy files to a Zen Cart 2.x store.
 
-- Use `files/zc_plugins` for Zen Cart 2.x.
-- Use `files/legacy` for Zen Cart 1.5.6 or 1.5.7.
-- Do not install both editions on one store.
+For upgrades, back up the store and database. Upload `files/zc_plugins/SuperData/v3.0.19/` alongside the installed version under `zc_plugins/SuperData/`. Select **Upgrade** in Plugin Manager. Verify saved settings before removing the prior folder.
 
 ## Install on Zen Cart 2.x
 
@@ -78,7 +68,7 @@ files/
 2. Copy the contents of `files/zc_plugins` into the store's existing `zc_plugins` directory.
 3. Sign in to Zen Cart Admin.
 4. Open **Modules > Plugin Manager**.
-5. Locate **SuperData 3.0.18** and select **Install**.
+5. Locate **SuperData 3.0.19** and select **Install**.
 6. Open **Configuration > SuperData**.
 7. Review every store-specific value.
 8. Clear any template, page, opcode, or CDN cache.
@@ -388,7 +378,7 @@ Version 3.0.9 corrects overlapping configuration sort orders so all five shippin
 
 Version 3.0.8 retains `shippingDetails` for every applicable Offer, including out-of-stock products and products that fall outside the configured rate tiers. When a rate cannot be calculated truthfully, only `shippingRate` is omitted. Product Offer prices, low prices, and high prices are normalized to the configured number of decimal places before JSON encoding.
 
-On Zen Cart 2.2.2, SuperData excludes unchanged fields from the Configuration page's Save All request. This preserves the native Save All behavior while avoiding the duplicated, oversized POST generated when a large configuration group submits both every current value and every original value.
+On Zen Cart 2.2.2 and 2.2.3, SuperData excludes unchanged fields from the Configuration page's Save All request. This preserves the native Save All behavior while avoiding the duplicated, oversized POST generated when a large configuration group submits both every current value and every original value.
 
 ## Shipping rates addressed in 3.0.7
 
@@ -488,7 +478,7 @@ Migration does not delete former `PLUGIN_SDATA_*` values, allowing rollback with
 
 The modern package follows the official [Zen Cart plugin documentation](https://docs.zen-cart.com/dev/plugins/):
 
-- complete, versioned fileset under `zc_plugins/SuperData/v3.0.18`
+- complete, versioned fileset under `zc_plugins/SuperData/v3.0.19`
 - `manifest.php` containing name, version, description, authors, Plugin Library ID, supported Zen Cart versions, changelog, and repository
 - class-based `Installer/ScriptedInstaller.php` for installation, upgrades, and uninstall
 - installer-only language definitions under `Installer/languages/english/main.php`

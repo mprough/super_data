@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-version_dir='files/zc_plugins/SuperData/v3.0.18'
+version_dir='files/zc_plugins/SuperData/v3.0.19'
 
 required=(
     'README.md'
@@ -27,11 +27,11 @@ for file in "${required[@]}"; do
 done
 
 manifest="$version_dir/manifest.php"
-grep -Fq "'pluginVersion' => 'v3.0.18'" "$manifest"
+grep -Fq "'pluginVersion' => 'v3.0.19'" "$manifest"
 grep -Fq "'pluginName' => 'SuperData'" "$manifest"
 grep -Fq "'pluginAuthor' => 'PRO-Webs.net, torvista, Zen4All, ZenExpert'" "$manifest"
 grep -Fq "'pluginId' => 1984" "$manifest"
-grep -Fq "'zcVersions' => ['v200', 'v210', 'v220']" "$manifest"
+grep -Fq "'zcVersions' => ['v2.0.0', 'v2.0.1', 'v2.0.2', 'v2.1.0', 'v2.1.1', 'v2.2.1', 'v2.2.2', 'v2.2.3']" "$manifest"
 grep -Fq "'github_repo' => 'https://github.com/mprough/super_data'" "$manifest"
 
 installer="$version_dir/Installer/ScriptedInstaller.php"
@@ -43,11 +43,11 @@ grep -Fq 'protected function getOrCreateConfigGroupId(' "$installer"
 grep -Fq 'public function deleteConfigurationGroup($group, bool $cascadeDeleteKeysToo = false): int' "$installer"
 grep -Fq 'protected function executeUninstall()' "$installer"
 grep -Fq 'executeInstallerSql(' "$installer"
-grep -Fq "'PLUGIN_SUPERDATA_VERSION', '3.0.18'" "$installer"
+grep -Fq "'PLUGIN_SUPERDATA_VERSION', '3.0.19'" "$installer"
 grep -Fq "PLUGIN_SUPERDATA_COUNTRY_OF_ORIGIN_DEFAULT" "$installer"
 grep -Fq "products_country_of_origin" "$installer"
 grep -Fq "array(\'RateTables\', \'Free\', \'FlatRate\')" "$installer"
-grep -Fq "define('BOX_CONFIGURATION_SUPER_DATA', 'SuperData v3.0.18')" \
+grep -Fq "define('BOX_CONFIGURATION_SUPER_DATA', 'SuperData v3.0.19')" \
     "$version_dir/admin/includes/extra_datafiles/super_data_menu_name.php"
 grep -Fq "define('BOX_CONFIGURATION_SUPER_DATA', 'SuperData v3.0.18')" \
     'files/legacy/YOUR_ADMIN/includes/extra_datafiles/super_data.php'
