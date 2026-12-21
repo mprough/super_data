@@ -1,11 +1,11 @@
 # SuperData for Zen Cart
 
-**Download the install ZIP:** [SuperData-v3.0.19.zip](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-v3.0.19.zip). Extract it on your computer and follow the installation instructions below.
+**Download the install ZIP:** [SuperData-v3.0.20.zip](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-v3.0.20.zip). Extract it on your computer and follow the installation instructions below.
 
 
 SuperData adds modern, Google-ready structured data to Zen Cart. It generates Product and Offer JSON-LD, business identity markup, breadcrumbs, Facebook Open Graph metadata, and Twitter Cards without changing the visible product page.
 
-Current version: **3.0.19**
+Current version: **3.0.20**
 
 For the newest version, fixes, and downloads, check the [SuperData GitHub repository](https://github.com/mprough/super_data). Updates can appear on GitHub before the Zen Cart Plugin Library completes its approval process.
 
@@ -33,7 +33,7 @@ SuperData supports simple products, products priced by attributes, attribute pri
 ## Version 3 highlights
 
 - One consistent enhancement path for every supported Offer type
-- `validFrom` on every Offer when enabled
+- Scheduled sale dates and regular prices on eligible discounted offers
 - `shippingDetails` with destination and delivery timing
 - Merchant Center, free-shipping, and exact flat-rate modes
 - store-wide `hasMerchantReturnPolicy` on the business without invalid Offer duplication
@@ -58,9 +58,9 @@ Always test on a development copy first. Back up the store files and database be
 
 ## Package layout
 
-The v3.0.19 ZIP contains only the Zen Cart 2.x Plugin Manager edition. The separate legacy source for Zen Cart 1.5.6 and 1.5.7 remains at v3.0.18. Do not upload legacy files to a Zen Cart 2.x store.
+The v3.0.20 ZIP contains only the Zen Cart 2.x Plugin Manager edition. The separate legacy source for Zen Cart 1.5.6 and 1.5.7 remains at v3.0.18. Do not upload legacy files to a Zen Cart 2.x store.
 
-For upgrades, back up the store and database. Upload `files/zc_plugins/SuperData/v3.0.19/` alongside the installed version under `zc_plugins/SuperData/`. Select **Upgrade** in Plugin Manager. Verify saved settings before removing the prior folder.
+For upgrades, back up the store and database. Upload `files/zc_plugins/SuperData/v3.0.20/` alongside the installed version under `zc_plugins/SuperData/`. Select **Upgrade** in Plugin Manager. Verify saved settings before removing the prior folder.
 
 ## Install on Zen Cart 2.x
 
@@ -68,7 +68,7 @@ For upgrades, back up the store and database. Upload `files/zc_plugins/SuperData
 2. Copy the contents of `files/zc_plugins` into the store's existing `zc_plugins` directory.
 3. Sign in to Zen Cart Admin.
 4. Open **Modules > Plugin Manager**.
-5. Locate **SuperData 3.0.19** and select **Install**.
+5. Locate **SuperData 3.0.20** and select **Install**.
 6. Open **Configuration > SuperData**.
 7. Review every store-specific value.
 8. Clear any template, page, opcode, or CDN cache.
@@ -232,15 +232,13 @@ The optional Zone Table handling charge is added after the tier is selected. Kee
 
 Minimum values must not exceed the corresponding maximum values.
 
-## validFrom behavior
+## Sale prices and dates
 
-When enabled, SuperData chooses the Offer `validFrom` date in this order:
+Zen Cart supplies the active Offer price. For a confirmed discount, SuperData marks the regular price as a StrikethroughPrice in a UnitPriceSpecification using the same currency, tax mode and precision. Display both prices on the product page.
 
-1. A valid future product availability date
-2. The product creation date
-3. The current date as a safe fallback
+Specials and SaleMaker use their scheduled dates. Stacked discounts use the overlapping period. Zen Cart expiration dates are cutoffs, so validThrough is the final second before that date in the store timezone. Open dates and ambiguous schedules are omitted. There is no automatic December 31 expiry.
 
-The same logic is applied to simple, attribute, aggregate, and POSM Offers.
+Offer validFrom controls the start date only. Ordinary offers keep their existing availability or product creation date behavior. Product creation is never substituted for a missing sale start. Free products, call-for-price products and independently priced POSM variants receive no inferred original price. Coupons and cart discounts are excluded.
 
 ## Return policy configuration
 
@@ -478,7 +476,7 @@ Migration does not delete former `PLUGIN_SDATA_*` values, allowing rollback with
 
 The modern package follows the official [Zen Cart plugin documentation](https://docs.zen-cart.com/dev/plugins/):
 
-- complete, versioned fileset under `zc_plugins/SuperData/v3.0.19`
+- complete, versioned fileset under `zc_plugins/SuperData/v3.0.20`
 - `manifest.php` containing name, version, description, authors, Plugin Library ID, supported Zen Cart versions, changelog, and repository
 - class-based `Installer/ScriptedInstaller.php` for installation, upgrades, and uninstall
 - installer-only language definitions under `Installer/languages/english/main.php`

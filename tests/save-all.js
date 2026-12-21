@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const js = fs.readFileSync('files/zc_plugins/SuperData/v3.0.19/admin/includes/javascript/configuration.php','utf8').split('<script>')[1].split('</script>')[0];
+const js = fs.readFileSync('files/zc_plugins/SuperData/v3.0.20/admin/includes/javascript/configuration.php','utf8').split('<script>')[1].split('</script>')[0];
 for (const modern of [true,false]) {
  const originals = [1,2].map(id=>({name:modern?'original[cfg_'+id+']':'orig_cfg_'+id, value:'old'}));
  const elements = originals.map((_,i)=>({name:modern?'configuration[cfg_'+(i+1)+']':'cfg_'+(i+1), value:i?'new':'old'}));
