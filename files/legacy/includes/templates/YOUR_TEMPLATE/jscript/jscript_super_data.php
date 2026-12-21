@@ -496,15 +496,26 @@ switch ($page_type) {
         $weight = (float)($product_info->fields['products_weight'] === '0' ? PLUGIN_SUPERDATA_DEFAULT_WEIGHT : $product_info->fields['products_weight']);
         $tax_class_id = (int)$product_info->fields['products_tax_class_id'];
         $product_priced_by_attributes = zen_get_products_price_is_priced_by_attributes($product_id);
-        if ($product_info->fields['product_is_call'] === '1') {
+        $includeProductTax = false;
+        $sdTaxFactor = 1.0;
+        $sdSale = [];
+        $sdDiscounted = false;
+        if ((int)$product_info->fields['product_is_call'] === 1) {
             $product_base_displayed_price = 0;
         } else {
             $product_base_displayed_price = (float)zen_get_products_actual_price($product_id);
+            $sdRegular = (float)zen_get_products_base_price($product_id);
+            $sdDiscounted = $product_base_displayed_price < $sdRegular;
+            if ($sdDiscounted && $product_base_displayed_price > 0) {
+                require_once __DIR__ . '/SuperDataSale.php';
+                $sdSale = SuperDataSale::lookup($db, $product_id, $sdRegular, $product_base_displayed_price);
+            }
             $priceTaxMode = PLUGIN_SUPERDATA_PRODUCT_PRICE_TAX_MODE;
             $includeProductTax = $priceTaxMode === 'Always'
                 || ($priceTaxMode === 'LoggedInTaxZone' && !empty($_SESSION['customer_id']));
             if ($includeProductTax) {
-                $product_base_displayed_price *= 1 + zen_get_tax_rate($tax_class_id) / 100;
+                $sdTaxFactor = 1 + zen_get_tax_rate($tax_class_id) / 100;
+                $product_base_displayed_price *= $sdTaxFactor;
             }
             $product_base_displayed_price = round($product_base_displayed_price, 2);
         }
@@ -971,6 +982,7 @@ if ($page_type === 'product') {
 $offerEnhancements = [];
 
 if ($page_type === 'product'
+    && !$sdDiscounted
     && isset($product_date_added)
     && defined('PLUGIN_SUPERDATA_VALID_FROM_ENABLE')
     && PLUGIN_SUPERDATA_VALID_FROM_ENABLE === 'true') {
@@ -1616,7 +1628,6 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
                             'availability' => $product_attribute['stock'] > 0
                                 ? $itemAvailability['InStock']
                                 : $oosItemAvailability,
-                            'priceValidUntil' => date('Y') . '-12-31',
                             'url' => htmlspecialchars_decode($canonicalLink),
                         ];
 
@@ -1649,7 +1660,6 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
                     $offer = [
                         'url' => htmlspecialchars_decode($canonicalLink),
                         'priceCurrency' => DEFAULT_CURRENCY,
-                        'priceValidUntil'=> date('Y') . '-12-31',
                         'itemCondition' => 'https://schema.org/' . $itemCondition[PLUGIN_SUPERDATA_FOG_PRODUCT_CONDITION],
                         'availability' => ($product_base_stock > 0 ? $itemAvailability['InStock'] : $oosItemAvailability),
                         'seller' => [
@@ -1698,7 +1708,6 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
                 'price' => number_format((float)$product_base_displayed_price, $decimal_places, '.', ''),
                 'url' => htmlspecialchars_decode($canonicalLink),
                 'priceCurrency' => PLUGIN_SUPERDATA_PRICE_CURRENCY,
-                'priceValidUntil'=> date('Y') . '-12-31',
                 'itemCondition' => 'https://schema.org/' . $itemCondition[PLUGIN_SUPERDATA_FOG_PRODUCT_CONDITION],
                 'availability' => ($product_base_stock > 0 ? $itemAvailability['InStock'] : $oosItemAvailability),
                 'seller' => [
@@ -1731,6 +1740,22 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
             $offer['acceptedPaymentMethod']  = $PaymentMethods;
 
             $productSchema['offers'] = $offer;
+        }
+
+        if ($sdSale) {
+            $sdShowStart = defined('PLUGIN_SUPERDATA_VALID_FROM_ENABLE') && PLUGIN_SUPERDATA_VALID_FROM_ENABLE === 'true';
+            if (isset($productSchema['offers']['price'])) {
+                $productSchema['offers'] = SuperDataSale::apply(
+                    $productSchema['offers'], $sdSale, $sdTaxFactor, (int)$decimal_places, $sdShowStart
+                );
+            } elseif (!$product_priced_by_attributes) {
+                // Only these POSM offers share the confirmed product-level regular price.
+                foreach ($productSchema['offers'] as $sdKey => $sdOffer) {
+                    $productSchema['offers'][$sdKey] = SuperDataSale::apply(
+                        $sdOffer, $sdSale, $sdTaxFactor, (int)$decimal_places, $sdShowStart
+                    );
+                }
+            }
         }
 
         /*

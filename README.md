@@ -1,7 +1,6 @@
 # SuperData for Zen Cart
 
-**Download the install ZIP:** [SuperData-v3.0.20.zip](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-v3.0.20.zip). Extract it on your computer and follow the installation instructions below.
-
+[Zen Cart 2.x ZIP](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-v3.0.20.zip) | [Zen Cart 1.5.6 and 1.5.7 ZIP](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-Legacy-v3.0.20.zip)
 
 SuperData adds modern, Google-ready structured data to Zen Cart. It generates Product and Offer JSON-LD, business identity markup, breadcrumbs, Facebook Open Graph metadata, and Twitter Cards without changing the visible product page.
 
@@ -58,9 +57,9 @@ Always test on a development copy first. Back up the store files and database be
 
 ## Package layout
 
-The v3.0.20 ZIP contains only the Zen Cart 2.x Plugin Manager edition. The separate legacy source for Zen Cart 1.5.6 and 1.5.7 remains at v3.0.18. Do not upload legacy files to a Zen Cart 2.x store.
+Both editions are v3.0.20. Choose one package for your Zen Cart version. In the combined distribution, enter the matching version folder before following the paths below. Never upload both editions.
 
-For upgrades, back up the store and database. Upload `files/zc_plugins/SuperData/v3.0.20/` alongside the installed version under `zc_plugins/SuperData/`. Select **Upgrade** in Plugin Manager. Verify saved settings before removing the prior folder.
+For Zen Cart 2.x upgrades, back up the store and database. Upload `files/zc_plugins/SuperData/v3.0.20/` alongside the installed version under `zc_plugins/SuperData/`. Select **Upgrade** in Plugin Manager. Verify saved settings before removing the prior folder.
 
 ## Install on Zen Cart 2.x
 
@@ -98,18 +97,20 @@ Uninstalling the old plugin before installing SuperData can remove the `PLUGIN_S
 
 ## Install on Zen Cart 1.5.6 or 1.5.7
 
-### Storefront file
+### Storefront files
 
 Copy:
 
 ```text
 files/legacy/includes/templates/YOUR_TEMPLATE/jscript/jscript_super_data.php
+files/legacy/includes/templates/YOUR_TEMPLATE/jscript/SuperDataSale.php
 ```
 
 to:
 
 ```text
 includes/templates/ACTUAL_TEMPLATE/jscript/jscript_super_data.php
+includes/templates/ACTUAL_TEMPLATE/jscript/SuperDataSale.php
 ```
 
 Replace `ACTUAL_TEMPLATE` with the active template directory. Do not upload a folder literally named `YOUR_TEMPLATE`.
@@ -146,7 +147,9 @@ Running both plugins can create duplicate Product, Organization, breadcrumb, Ope
 
 ## Upgrade an existing legacy installation
 
-Replace the legacy PHP files, then run only the unapplied SQL upgrades in order:
+From 3.0.18, upload both storefront files (including SuperDataSale.php) and the admin file. Run only `files/legacy/sql/upgrade_to_3.0.20.sql` in Tools > Install SQL Patches. Do not run install.sql on an existing store.
+
+From older releases, upload these three files and apply only the missing patches in order:
 
 1. `files/legacy/sql/upgrade_to_3.0.2.sql`
 2. `files/legacy/sql/upgrade_to_3.0.3.sql`
@@ -159,8 +162,11 @@ Replace the legacy PHP files, then run only the unapplied SQL upgrades in order:
 9. `files/legacy/sql/upgrade_to_3.0.12.sql`
 10. `files/legacy/sql/upgrade_to_3.0.13.sql`
 11. `files/legacy/sql/upgrade_to_3.0.14.sql`
-12. `files/legacy/sql/upgrade_to_3.0.17.sql`
-13. `files/legacy/sql/upgrade_to_3.0.18.sql`
+12. `files/legacy/sql/upgrade_to_3.0.15.sql`
+13. `files/legacy/sql/upgrade_to_3.0.16.sql`
+14. `files/legacy/sql/upgrade_to_3.0.17.sql`
+15. `files/legacy/sql/upgrade_to_3.0.18.sql`
+16. `files/legacy/sql/upgrade_to_3.0.20.sql`
 
 The upgrade patches add missing settings and refresh Admin instructions without resetting existing values. Back up the database before applying them.
 

@@ -8,4 +8,4 @@ Specials and SaleMaker use their scheduled dates. Stacked discounts use the over
 
 Offer validFrom controls the start date only. Ordinary offers keep their existing availability or product creation date behavior. Product creation is never substituted for a missing sale start. Free products, call-for-price products and independently priced POSM variants receive no inferred original price. Coupons and cart discounts are excluded.
 
-Upgrade through Modules > Plugin Manager. No manual SQL is required. Clear cached product pages and compare the visible regular and sale prices with the Product JSON-LD.
+Zen Cart 2.x uses Modules > Plugin Manager with no manual SQL. Zen Cart 1.5.6 and 1.5.7 use the legacy files and SQL. Both editions include the same sale pricing changes. See README.md for upgrade instructions. Clear cached product pages and compare the visible regular and sale prices with the Product JSON-LD.

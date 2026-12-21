@@ -1,7 +1,10 @@
 <?php
 declare(strict_types=1);
 define('IS_ADMIN_FLAG', false);
-require dirname(__DIR__) . '/files/zc_plugins/SuperData/v3.0.20/catalog/includes/classes/SuperDataSale.php';
+$legacy = ($argv[1] ?? '') === 'legacy';
+require dirname(__DIR__) . ($legacy
+    ? '/files/legacy/includes/templates/YOUR_TEMPLATE/jscript/SuperDataSale.php'
+    : '/files/zc_plugins/SuperData/v3.0.20/catalog/includes/classes/SuperDataSale.php');
 function checkSale($test, $reason) {
     if (!$test) { throw new RuntimeException($reason); }
 }
@@ -37,9 +40,13 @@ $special['specials_date_available']='0000-00-00';
 checkSale(SuperDataSale::resolve(100,80,$special,[],$now)['dates']===[],'Open dates');
 define('TABLE_SPECIALS','specials');
 define('TABLE_SALEMAKER_SALES','sales');
-function zen_get_product_details($id) {return (object)['fields'=>['products_model'=>'ABC','master_categories_id'=>3]];}
+define('TABLE_PRODUCTS', 'products');
+if (!$legacy) {
+    function zen_get_product_details($id) {return (object)['fields'=>['products_model'=>'ABC','master_categories_id'=>3]];}
+}
 $db=new class {
     public function Execute($sql,$limit=0) {
+        if (strpos($sql,'FROM products')!==false) {return (object)['EOF'=>false,'fields'=>['products_model'=>'ABC','master_categories_id'=>3]];}
         if (strpos($sql,'FROM specials')!==false) {return (object)['EOF'=>true];}
         return [['sale_date_start'=>'0001-01-01','sale_date_end'=>'0001-01-01','sale_specials_condition'=>0,'sale_deduction_type'=>1,'sale_deduction_value'=>25]];
     }

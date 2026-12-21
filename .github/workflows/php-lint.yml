@@ -33,3 +33,4 @@ jobs:
           files/legacy/includes/templates/YOUR_TEMPLATE/jscript/jscript_super_data.php
       - run: node tests/save-all.js
       - run: php tests/sale-pricing.php
+      - run: php tests/sale-pricing.php legacy

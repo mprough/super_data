@@ -18,7 +18,7 @@ required=(
     'files/legacy/YOUR_ADMIN/includes/extra_datafiles/super_data.php'
     'files/legacy/includes/templates/YOUR_TEMPLATE/jscript/jscript_super_data.php'
     'files/legacy/sql/install.sql'
-    'files/legacy/sql/upgrade_to_3.0.18.sql'
+    'files/legacy/sql/upgrade_to_3.0.20.sql'
     'files/legacy/sql/uninstall.sql'
 )
 
@@ -49,7 +49,7 @@ grep -Fq "products_country_of_origin" "$installer"
 grep -Fq "array(\'RateTables\', \'Free\', \'FlatRate\')" "$installer"
 grep -Fq "define('BOX_CONFIGURATION_SUPER_DATA', 'SuperData v3.0.20')" \
     "$version_dir/admin/includes/extra_datafiles/super_data_menu_name.php"
-grep -Fq "define('BOX_CONFIGURATION_SUPER_DATA', 'SuperData v3.0.18')" \
+grep -Fq "define('BOX_CONFIGURATION_SUPER_DATA', 'SuperData v3.0.20')" \
     'files/legacy/YOUR_ADMIN/includes/extra_datafiles/super_data.php'
 
 observer="$version_dir/catalog/includes/classes/observers/auto.super_data.php"
