@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+        php: ['7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -29,8 +29,10 @@ jobs:
       - name: Check subcategory schema with missing names
         run: >-
           php tests/check-subcategory-schema.php
-          files/zc_plugins/SuperData/v3.0.20/catalog/includes/templates/default/jscript/super_data_jscript.php
+          files/zc_plugins/SuperData/v3.1.0/catalog/includes/templates/default/jscript/super_data_jscript.php
           files/legacy/includes/templates/YOUR_TEMPLATE/jscript/jscript_super_data.php
+      - run: php tests/text-limits.php files/zc_plugins/SuperData/v3.1.0/catalog/includes/templates/default/jscript/super_data_jscript.php
+      - run: php tests/text-limits.php files/legacy/includes/templates/YOUR_TEMPLATE/jscript/jscript_super_data.php
       - run: node tests/save-all.js
       - run: php tests/sale-pricing.php
       - run: php tests/sale-pricing.php legacy

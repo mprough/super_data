@@ -1,10 +1,10 @@
 # SuperData for Zen Cart
 
-[Zen Cart 2.x ZIP](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-v3.0.20.zip) | [Zen Cart 1.5.6 and 1.5.7 ZIP](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-Legacy-v3.0.20.zip)
+[Zen Cart 2.x ZIP](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-v3.1.0.zip) | [Zen Cart 1.5.6 and 1.5.7 ZIP](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-Legacy-v3.1.0.zip)
 
 SuperData adds modern, Google-ready structured data to Zen Cart. It generates Product and Offer JSON-LD, business identity markup, breadcrumbs, Facebook Open Graph metadata, and Twitter Cards without changing the visible product page.
 
-Current version: **3.0.20**
+Current version: **3.1.0**
 
 For the newest version, fixes, and downloads, check the [SuperData GitHub repository](https://github.com/mprough/super_data). Updates can appear on GitHub before the Zen Cart Plugin Library completes its approval process.
 
@@ -53,13 +53,15 @@ SuperData supports simple products, products priced by attributes, attribute pri
 
 The Plugin Manager manifest declares the Zen Cart 2.0, 2.1, and 2.2 families. The legacy edition deliberately avoids PHP 8-only syntax and functions.
 
+PHP 8.6 is an additional test target with Zen Cart 2.2.3. Use a PHP version supported by your Zen Cart release.
+
 Always test on a development copy first. Back up the store files and database before installing, upgrading, or removing any plugin.
 
 ## Package layout
 
-Both editions are v3.0.20. Choose one package for your Zen Cart version. In the combined distribution, enter the matching version folder before following the paths below. Never upload both editions.
+Both editions are v3.1.0. Choose one package for your Zen Cart version. In the combined distribution, enter the matching version folder before following the paths below. Never upload both editions.
 
-For Zen Cart 2.x upgrades, back up the store and database. Upload `files/zc_plugins/SuperData/v3.0.20/` alongside the installed version under `zc_plugins/SuperData/`. Select **Upgrade** in Plugin Manager. Verify saved settings before removing the prior folder.
+For Zen Cart 2.x upgrades, back up the store and database. Upload `files/zc_plugins/SuperData/v3.1.0/` alongside the installed version under `zc_plugins/SuperData/`. Select **Upgrade** in Plugin Manager. Verify saved settings before removing the prior folder.
 
 ## Install on Zen Cart 2.x
 
@@ -67,7 +69,7 @@ For Zen Cart 2.x upgrades, back up the store and database. Upload `files/zc_plug
 2. Copy the contents of `files/zc_plugins` into the store's existing `zc_plugins` directory.
 3. Sign in to Zen Cart Admin.
 4. Open **Modules > Plugin Manager**.
-5. Locate **SuperData 3.0.20** and select **Install**.
+5. Locate **SuperData 3.1.0** and select **Install**.
 6. Open **Configuration > SuperData**.
 7. Review every store-specific value.
 8. Clear any template, page, opcode, or CDN cache.
@@ -147,7 +149,7 @@ Running both plugins can create duplicate Product, Organization, breadcrumb, Ope
 
 ## Upgrade an existing legacy installation
 
-From 3.0.18, upload both storefront files (including SuperDataSale.php) and the admin file. Run only `files/legacy/sql/upgrade_to_3.0.20.sql` in Tools > Install SQL Patches. Do not run install.sql on an existing store.
+From 3.0.18 or 3.0.20, upload both storefront files (including SuperDataSale.php) and the admin file. Run only `files/legacy/sql/upgrade_to_3.1.0.sql` in Tools > Install SQL Patches. Do not run install.sql on an existing store.
 
 From older releases, upload these three files and apply only the missing patches in order:
 
@@ -167,6 +169,7 @@ From older releases, upload these three files and apply only the missing patches
 14. `files/legacy/sql/upgrade_to_3.0.17.sql`
 15. `files/legacy/sql/upgrade_to_3.0.18.sql`
 16. `files/legacy/sql/upgrade_to_3.0.20.sql`
+17. `files/legacy/sql/upgrade_to_3.1.0.sql`
 
 The upgrade patches add missing settings and refresh Admin instructions without resetting existing values. Back up the database before applying them.
 
@@ -482,7 +485,7 @@ Migration does not delete former `PLUGIN_SDATA_*` values, allowing rollback with
 
 The modern package follows the official [Zen Cart plugin documentation](https://docs.zen-cart.com/dev/plugins/):
 
-- complete, versioned fileset under `zc_plugins/SuperData/v3.0.20`
+- complete, versioned fileset under `zc_plugins/SuperData/v3.1.0`
 - `manifest.php` containing name, version, description, authors, Plugin Library ID, supported Zen Cart versions, changelog, and repository
 - class-based `Installer/ScriptedInstaller.php` for installation, upgrades, and uninstall
 - installer-only language definitions under `Installer/languages/english/main.php`

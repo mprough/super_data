@@ -1,5 +1,5 @@
-# SuperData 3.0.20 legacy installer for Zen Cart 1.5.6 and 1.5.7
-# Run with Admin > Tools > Install SQL Patches. Change table prefixes there if required.
+# SuperData 3.1.0 legacy installer for Zen Cart 1.5.6 and 1.5.7
+# Run with Admin > Tools > Install SQL Patches. Zen Cart applies the store prefix.
 
 INSERT INTO configuration_group
     (configuration_group_title, configuration_group_description, sort_order, visible)
@@ -19,7 +19,7 @@ SET @superdata_group_id := (
 INSERT IGNORE INTO configuration
                 (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function)
              VALUES
-                ('SuperData version', 'PLUGIN_SUPERDATA_VERSION', '3.0.20', 'Installed version. Check <a href="https://github.com/mprough/super_data" target="_blank" rel="noopener">SuperData on GitHub</a> for the newest release because GitHub updates can appear before Zen Cart Plugin Library approval is complete.', @superdata_group_id, 0, 'zen_cfg_select_option(array(\'3.0.20\'),'),
+                ('SuperData version', 'PLUGIN_SUPERDATA_VERSION', '3.1.0', 'Installed version. Check <a href="https://github.com/mprough/super_data" target="_blank" rel="noopener">SuperData on GitHub</a> for the newest release because GitHub updates can appear before Zen Cart Plugin Library approval is complete.', @superdata_group_id, 0, 'zen_cfg_select_option(array(\'3.1.0\'),'),
                 ('Enable SuperData generation', 'PLUGIN_SUPERDATA_ENABLE', 'true', 'Enable the SuperData plugin code', @superdata_group_id, 1, 'zen_cfg_select_option(array(\'true\', \'false\'),'),
                 ('Enable Schema markup', 'PLUGIN_SUPERDATA_SCHEMA_ENABLE', 'true', 'Show Schema markup?<br>Shows JSON-LD blocks for Organisation and Breadcrumbs on all pages, Product on product pages.', @superdata_group_id, 2, 'zen_cfg_select_option(array(\'true\', \'false\'),'),
                 ('Enable Facebook-Open Graph markup', 'PLUGIN_SUPERDATA_FOG_ENABLE', 'true', 'Show Facebook-Open Graph markup?<br>Shows Facebook og tags on all pages with additional product-specific tags on product pages.', @superdata_group_id, 3, 'zen_cfg_select_option(array(\'true\', \'false\'),'),
@@ -98,7 +98,7 @@ INSERT IGNORE INTO configuration
                 ('Limit - Product Description', 'PLUGIN_SUPERDATA_MAX_DESCRIPTION', '5000', 'The maximum number of characters allowed in a product description.<br>Google permits up to 5000.', @superdata_group_id, 175, null),
 
                 ('Reviews - Default Review Date', 'PLUGIN_SUPERDATA_REVIEW_DEFAULT_DATE', '2020-09-23 13:48:39', 'In the case of a review having no date set (null), use this date.', @superdata_group_id, 180, null),
-                ('No Review - Add One?', 'PLUGIN_SUPERDATA_REVIEW_USE_DEFAULT', 'true', 'If a product has no reviews, use a default value/dummy review to prevent Google Tool warnings.', @superdata_group_id, 185, null),
+                ('No Review - Add One?', 'PLUGIN_SUPERDATA_REVIEW_USE_DEFAULT', 'false', 'If a product has no reviews, use a default value/dummy review to prevent Google Tool warnings.', @superdata_group_id, 185, null),
                 ('No Review - Average Rating', 'PLUGIN_SUPERDATA_REVIEW_DEFAULT_VALUE', '4', 'Average rating for the default review (1-5).', @superdata_group_id, 190, null),
 
                 ('Returns - Policy', 'PLUGIN_SUPERDATA_RETURNS_POLICY', 'Finite', 'The type of return policy.', @superdata_group_id, 250, 'zen_cfg_select_option(array(\'Finite\', \'NotPermitted\', \'Unlimited\'),'),
@@ -132,8 +132,7 @@ INSERT IGNORE INTO configuration
     (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function)
 SELECT CONCAT('Zone ', z.n, ' ', f.title), CONCAT('PLUGIN_SUPERDATA_ZONE_TABLE_', f.key_part, '_', z.n),
        CASE WHEN f.key_part = 'METHOD' THEN 'weight' WHEN f.key_part = 'COUNTRY' AND z.n = 1 THEN 'US' WHEN f.key_part = 'HANDLING' THEN '0' ELSE '' END,
-       f.description, @superdata_group_id, 136 + ((z.n - 1) * 5) + f.offset_value, f.set_function
-FROM (SELECT 1 n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5) z
+       f.description, @superdata_group_id, 136 + ((z.n - 1) * 5) + f.offset_value, f.set_function FROM (SELECT 1 n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5) z
 CROSS JOIN (
     SELECT 'rate type' title, 'METHOD' key_part, 0 offset_value, 'Choose price, weight, or item for this destination table.' description, 'zen_cfg_select_option(array(\'price\', \'weight\', \'item\'),' set_function
     UNION ALL SELECT 'country', 'COUNTRY', 1, 'Two-letter destination country. Leave blank to disable this zone.', null
@@ -144,10 +143,10 @@ CROSS JOIN (
 
 # Preserve matching values from the former Structured Data plugin.
 UPDATE configuration AS new_config
-INNER JOIN configuration AS old_config
+LEFT JOIN configuration AS old_config
     ON old_config.configuration_key = REPLACE(new_config.configuration_key, 'PLUGIN_SUPERDATA_', 'PLUGIN_SDATA_')
 SET new_config.configuration_value = old_config.configuration_value
-WHERE new_config.configuration_key LIKE 'PLUGIN_SUPERDATA_%';
+WHERE old_config.configuration_key IS NOT NULL AND new_config.configuration_key <> 'PLUGIN_SUPERDATA_VERSION' AND new_config.configuration_key LIKE 'PLUGIN_SUPERDATA_%';
 
 DELETE FROM admin_pages WHERE page_key = 'configSuperData';
 INSERT INTO admin_pages

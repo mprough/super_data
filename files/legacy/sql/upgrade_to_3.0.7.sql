@@ -38,8 +38,7 @@ INSERT IGNORE INTO configuration
     (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function)
 SELECT CONCAT('Zone ', z.n, ' ', f.title), CONCAT('PLUGIN_SUPERDATA_ZONE_TABLE_', f.key_part, '_', z.n),
        CASE WHEN f.key_part = 'METHOD' THEN 'weight' WHEN f.key_part = 'COUNTRY' AND z.n = 1 THEN 'US' WHEN f.key_part = 'HANDLING' THEN '0' ELSE '' END,
-       f.description, @superdata_group_id, 136 + ((z.n - 1) * 5) + f.offset_value, f.set_function
-FROM (SELECT 1 n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5) z
+       f.description, @superdata_group_id, 136 + ((z.n - 1) * 5) + f.offset_value, f.set_function FROM (SELECT 1 n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5) z
 CROSS JOIN (
     SELECT 'rate type' title, 'METHOD' key_part, 0 offset_value, 'Choose price, weight, or item for this destination table.' description, 'zen_cfg_select_option(array(\'price\', \'weight\', \'item\'),' set_function
     UNION ALL SELECT 'country', 'COUNTRY', 1, 'Two-letter destination country. Leave blank to disable this zone.', null

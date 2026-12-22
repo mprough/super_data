@@ -11,7 +11,7 @@ if (!defined('IS_ADMIN_FLAG') || IS_ADMIN_FLAG !== false) {
  *
  * @author: torvista
  * @link: https://github.com/torvista/Zen_Cart-Structured_Data
- * @license https://www.zen-cart.com/license/2_0.txt GNU Public License V2.0
+ * @license GNU General Public License (see LICENSE)
  * @version super_data_jscript.php 16 August 2026 torvista
  */
 
@@ -286,34 +286,21 @@ function sdata_prepare_string($string): string
     return preg_replace('/\s+/', ' ', $string); // remove multiple spaces
 }
 
-/** truncate long descriptions as legibly as possible
- * @param $string
- * @param $max_length
- * @return string
- */
-function sdata_truncate($string, $max_length): string
+/** Limit the original text before encoding JSON so surrogate pairs stay intact. */
+function sdata_truncate($string, $max_length, $fallback = 150): string
 {
-    if (empty($string)) {
-    return '';
+    $limit = filter_var($max_length, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: $fallback;
+    $text = (string)$string;
+    if (!preg_match('//u', $text)) {
+        $text = json_decode(json_encode($text, JSON_INVALID_UTF8_SUBSTITUTE));
     }
-    $string_json = json_encode_sdata($string);
-    $string_json_length = strlen($string_json);
-    //encoded multibyte characters increase the length
-    if ($string_json_length > $max_length + 2) {//allow for enclosing double quotes
-        //remove the enclosing double quotes
-        $string_json_truncated = trim($string_json, '"');
-        //truncate to $max_length, allowing for space to add ellipsis
-        $string_json_truncated = substr($string_json_truncated, 0, $max_length - 3);
-        //find last backslash from JSON encoding
-        $position_last_backslash = strrpos($string_json_truncated, '\\');
-        //check for bisected encoding e.g.\u00f3 cropped to less than 6 chars
-        if ($position_last_backslash !== false && (strlen($string_json_truncated) - ($position_last_backslash + 1) < 6)) {
-            $string_json_truncated = substr($string_json_truncated, 0, $position_last_backslash);
-        }
-        //add enclosing double quotes
-        $string = json_decode('"' . $string_json_truncated . '..."');
+    $suffix = $limit > 3 ? '...' : '';
+    if (function_exists('mb_strlen') && function_exists('mb_substr')) {
+        return mb_strlen($text, 'UTF-8') <= $limit ? $text
+            : mb_substr($text, 0, $limit - strlen($suffix), 'UTF-8') . $suffix;
     }
-    return $string;
+    $chars = preg_split('//u', $text, -1, PREG_SPLIT_NO_EMPTY);
+    return count($chars) <= $limit ? $text : implode('', array_slice($chars, 0, $limit - strlen($suffix))) . $suffix;
 }
 
 /** display variable/array with name and type, debugging only
@@ -442,6 +429,10 @@ $title = '';
 
 $url = $canonicalLink;
 global $currencies;
+$sdCurrency = defined('PLUGIN_SUPERDATA_PRICE_CURRENCY') ? trim((string)PLUGIN_SUPERDATA_PRICE_CURRENCY) : '';
+if ($sdCurrency === '') {
+    $sdCurrency = DEFAULT_CURRENCY;
+}
 $decimal_places = $currencies->currencies[DEFAULT_CURRENCY]['decimal_places'];
 
 // Images
@@ -464,15 +455,28 @@ if (PLUGIN_SUPERDATA_TWITTER_DEFAULT_IMAGE !== '') {
 $page_type = '';
 global $current_category_has_products, $current_category_has_subcats, $current_category_id, $listing_sql;
 
-if (substr($current_page_base, -5) === '_info'
+$sdProductPage = substr($current_page_base, -5) === '_info'
     && !empty($_GET['products_id'])
-    && zen_get_info_page($_GET['products_id']) === $current_page_base
-    && (isset($product_info) && is_object($product_info))
-) {
+    && zen_get_info_page($_GET['products_id']) === $current_page_base;
+$sdProductInfo = $product_info ?? null;
+if ($sdProductPage && !isset($sdProductInfo->fields['products_id'])) {
+    // 1.5.6 loads its product record after the HTML head has been rendered.
+    $sdProductInfo = $db->Execute(
+        "SELECT p.*, pd.products_name FROM " . TABLE_PRODUCTS . " p
+         JOIN " . TABLE_PRODUCTS_DESCRIPTION . " pd ON pd.products_id = p.products_id
+         WHERE p.products_status = 1 AND p.products_id = " . (int)$_GET['products_id'] . "
+         AND pd.language_id = " . (int)$_SESSION['languages_id']
+    );
+}
+if ($sdProductPage && !empty($sdProductInfo->fields['products_id'])) {
+    $sdWeightUnits = defined('SHIPPING_WEIGHT_UNITS') ? SHIPPING_WEIGHT_UNITS
+        : (defined('TEXT_PRODUCT_WEIGHT_UNIT') ? TEXT_PRODUCT_WEIGHT_UNIT : 'lbs');
+    $sdWeightCode = in_array(strtolower(trim($sdWeightUnits)), ['kg', 'kgs', 'kilograms'], true) ? 'KGM' : 'LBR';
     $page_type = 'product';
-} elseif ($current_category_has_products && !$current_category_has_subcats) {
+} elseif (!empty($listing_sql) && (($current_category_has_products && !$current_category_has_subcats)
+    || (!isset($current_category_has_products) && ($category_depth ?? '') === 'products' && !empty($current_category_id)))) {
     $page_type = 'category_products';
-} elseif ($current_category_has_subcats) {
+} elseif ($current_category_has_subcats || (!isset($current_category_has_subcats) && ($category_depth ?? '') === 'nested')) {
     $page_type = 'category_subs';
 } else {
     $page_type = 'other (default)';
@@ -483,8 +487,8 @@ if ($debug_sd) {
 switch ($page_type) {
     case 'product':
 
-        $product_id = (int)$product_info->fields['products_id'];
-        $product_name = sdata_prepare_string($product_info->fields['lang'][$language['code']]['products_name'] ?? $product_info->fields['products_name']);
+        $product_id = (int)$sdProductInfo->fields['products_id'];
+        $product_name = sdata_prepare_string($sdProductInfo->fields['lang'][$language['code']]['products_name'] ?? $sdProductInfo->fields['products_name']);
 
         // Use a function instead of $product_info so the notifier in function zen_get_products_description gets parsed
         // TODO has description already been parsed/modified anyway?
@@ -493,14 +497,14 @@ switch ($page_type) {
         // NOTE: kept unescaped here (like $description/$category_name elsewhere in this file) -
         // it's HTML-escaped once, at each point it's actually echoed into an attribute, below.
         $title = STORE_NAME . ' - ' . $product_name;
-        $weight = (float)($product_info->fields['products_weight'] === '0' ? PLUGIN_SUPERDATA_DEFAULT_WEIGHT : $product_info->fields['products_weight']);
-        $tax_class_id = (int)$product_info->fields['products_tax_class_id'];
+        $weight = (float)($sdProductInfo->fields['products_weight'] === '0' ? PLUGIN_SUPERDATA_DEFAULT_WEIGHT : $sdProductInfo->fields['products_weight']);
+        $tax_class_id = (int)$sdProductInfo->fields['products_tax_class_id'];
         $product_priced_by_attributes = zen_get_products_price_is_priced_by_attributes($product_id);
         $includeProductTax = false;
         $sdTaxFactor = 1.0;
         $sdSale = [];
         $sdDiscounted = false;
-        if ((int)$product_info->fields['product_is_call'] === 1) {
+        if ((int)$sdProductInfo->fields['product_is_call'] === 1) {
             $product_base_displayed_price = 0;
         } else {
             $product_base_displayed_price = (float)zen_get_products_actual_price($product_id);
@@ -519,14 +523,14 @@ switch ($page_type) {
             }
             $product_base_displayed_price = round($product_base_displayed_price, 2);
         }
-        $product_date_added = $product_info->fields['products_date_added']; // Should never be default '0001-01-01 00:00:00'
-        $product_date_available = isset($product_info->fields['products_date_available'])
-            ? $product_info->fields['products_date_available']
+        $product_date_added = $sdProductInfo->fields['products_date_added']; // Should never be default '0001-01-01 00:00:00'
+        $product_date_available = isset($sdProductInfo->fields['products_date_available'])
+            ? $sdProductInfo->fields['products_date_available']
             : '';
         $manufacturer_name = zen_get_products_manufacturers_name($product_id);
-        $product_base_stock = $product_info->fields['products_quantity'];
-        $product_always_free_shipping = isset($product_info->fields['product_is_always_free_shipping'])
-            && (string)$product_info->fields['product_is_always_free_shipping'] === '1';
+        $product_base_stock = $sdProductInfo->fields['products_quantity'];
+        $product_always_free_shipping = isset($sdProductInfo->fields['product_is_always_free_shipping'])
+            && (string)$sdProductInfo->fields['product_is_always_free_shipping'] === '1';
 
         // OOS BackOrder/PreSales need to have a date field
         $oosItemAvailability = array_key_exists(PLUGIN_SUPERDATA_OOS_DEFAULT, $itemAvailability) ? $itemAvailability[PLUGIN_SUPERDATA_OOS_DEFAULT] : $itemAvailability['OutOfStock'];
@@ -537,10 +541,10 @@ switch ($page_type) {
         }
 
         // SKU: the merchant/shop-specific product identifier (normally different to the manufacturer mpn and the product gtin)
-        $product_base_sku = $product_info->fields['products_model'];
+        $product_base_sku = (string)($sdProductInfo->fields['products_model'] ?? '');
 
         // MPN: Manufacturers Product Number
-        $product_base_mpn = $product_info->fields['products_mpn'] ?? '';
+        $product_base_mpn = $sdProductInfo->fields['products_mpn'] ?? '';
 
         // Google Product Category
         // A field for Google Product Category needs to be added to the product table unless all products are under the same category.
@@ -575,7 +579,7 @@ switch ($page_type) {
         //ATTRIBUTES
         //sku/mpn/gtin, price, stock may all vary per attribute
         $product_attributes = false;
-        if ($product_info->fields['product_is_call'] === '0' && zen_has_product_attributes($product_id)) {
+        if ($sdProductInfo->fields['product_is_call'] === '0' && zen_has_product_attributes($product_id)) {
             $attribute_stock_handler = 'not_defined';
             $product_attributes = [];
 
@@ -739,9 +743,9 @@ switch ($page_type) {
             echo __LINE__;
             sdata_printvar($product_attributes);
         }
-        $product_image = $product_info->fields['products_image'];
+        $product_image = (string)($sdProductInfo->fields['products_image'] ?? '');
         if ($product_image !== '') {
-            if (!defined('IH_RESIZE') || IH_RESIZE !== 'yes') {//Image Handler not installed/not in use so get a larger image
+            if (strpos($product_image, '.') !== false && (!defined('IH_RESIZE') || IH_RESIZE !== 'yes')) {//Image Handler not installed/not in use so get a larger image
                 $products_image_extension = substr($product_image, strrpos($product_image, '.'));
                 $products_image_base = str_replace($products_image_extension, '', $product_image);
                 if (file_exists(DIR_WS_IMAGES . 'large/' . $products_image_base . IMAGE_SUFFIX_LARGE . $products_image_extension)) {
@@ -773,8 +777,13 @@ switch ($page_type) {
         }
 
         $listing_schema_name = 'Products';
-        $listing_page = (isset($_GET['page']) && is_numeric($_GET['page'])) ? (int)$_GET['page'] : 1;
-        $listing_limit = (int)MAX_DISPLAY_PRODUCTS_LISTING;
+        $listing_limit = max(1, (int)MAX_DISPLAY_PRODUCTS_LISTING);
+        $sdRequestedPage = $_GET['page'] ?? 1;
+        $listing_page = is_scalar($sdRequestedPage) && preg_match('/^[0-9]+$/D', (string)$sdRequestedPage) ? max(1, (int)$sdRequestedPage) : 1;
+        if ($listing_page > 1) {
+            $listing_pages = new splitPageResults($listing_sql, $listing_limit, 'p.products_id', 'page');
+            $listing_page = min($listing_page, max(1, (int)$listing_pages->number_of_pages));
+        }
         $listing_offset = ($listing_page - 1) * $listing_limit;
         $listing_query = $listing_sql . " LIMIT " . $listing_offset . ", " . $listing_limit;
         $listing_results = $db->Execute($listing_query);
@@ -839,7 +848,7 @@ switch ($page_type) {
 }
 
 if ($page_type === 'category_products' || $page_type === 'category_subs') {
-    $category_name = zen_get_category_name($current_category_id);
+    $category_name = zen_get_category_name($current_category_id, (int)$_SESSION['languages_id']);
 
     if (!empty($category_name)) {
         $category_image = zen_get_categories_image($current_category_id);
@@ -853,7 +862,10 @@ if ($page_type === 'category_products' || $page_type === 'category_subs') {
         if ($debug_sd) {
             echo __LINE__ . ' $category_image=' . $category_image . '<br>';
         }
-        $description = zen_get_category_description($current_category_id) !== '' ? zen_get_category_description($current_category_id) : META_TAG_DESCRIPTION;
+        $description = (string)zen_get_category_description($current_category_id, (int)$_SESSION['languages_id']);
+        if ($description === '') {
+            $description = META_TAG_DESCRIPTION;
+        }
         $product_category_name = $category_name;//used for twitter title, it changes depending on if page is product or category
         $image_alt = $category_name;
         $facebook_type = 'product.group';
@@ -1007,9 +1019,7 @@ if (defined('PLUGIN_SUPERDATA_SHIPPING_DETAILS_ENABLE')
     && PLUGIN_SUPERDATA_SHIPPING_DETAILS_ENABLE === 'true'
     && defined('PLUGIN_SUPERDATA_SHIPPING_COUNTRY')
     && trim(PLUGIN_SUPERDATA_SHIPPING_COUNTRY) !== '') {
-    $shippingCurrency = defined('PLUGIN_SUPERDATA_PRICE_CURRENCY') && PLUGIN_SUPERDATA_PRICE_CURRENCY !== ''
-        ? PLUGIN_SUPERDATA_PRICE_CURRENCY
-        : DEFAULT_CURRENCY;
+    $shippingCurrency = $sdCurrency;
 
     $offerEnhancements['shippingDetails'] = [
         '@type' => 'OfferShippingDetails',
@@ -1056,9 +1066,7 @@ if (defined('PLUGIN_SUPERDATA_SHIPPING_DETAILS_ENABLE')
 if ($shippingRateMode === 'RateTables'
     && defined('PLUGIN_SUPERDATA_SHIPPING_DETAILS_ENABLE')
     && PLUGIN_SUPERDATA_SHIPPING_DETAILS_ENABLE === 'true') {
-    $shippingCurrency = defined('PLUGIN_SUPERDATA_PRICE_CURRENCY') && PLUGIN_SUPERDATA_PRICE_CURRENCY !== ''
-        ? PLUGIN_SUPERDATA_PRICE_CURRENCY
-        : DEFAULT_CURRENCY;
+    $shippingCurrency = $sdCurrency;
     $shippingDeliveryTime = [
         '@type' => 'ShippingDeliveryTime',
         'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => max(0, (int)PLUGIN_SUPERDATA_HANDLING_MIN_DAYS), 'maxValue' => max(0, (int)PLUGIN_SUPERDATA_HANDLING_MAX_DAYS), 'unitCode' => 'DAY'],
@@ -1149,7 +1157,7 @@ if ($applicableReturnCountry !== '' && isset($returnPolicyCategory[PLUGIN_SUPERD
     if ($rFeeNumeric !== '' && !is_numeric($rFeeNumeric)) {
         $rFeeNumeric = preg_replace('/^[^0-9.-]+/', '', $rFeeNumeric);
     }
-    $rCurrency = defined('PLUGIN_SUPERDATA_PRICE_CURRENCY') ? PLUGIN_SUPERDATA_PRICE_CURRENCY : 'GBP';
+    $rCurrency = $sdCurrency;
 
     // Set the Schema URL for the fee type
     if (PLUGIN_SUPERDATA_RETURNS_POLICY !== 'NotPermitted' && $rType === 'RestockingFees') {
@@ -1371,7 +1379,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
     $schema = sdata_clean_schema($schema);
     ?>
 <script title="SuperData: schemaOrganisation" type="application/ld+json">
-<?= json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
+<?= json_encode($schema, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
 </script>
 <?php
     /*
@@ -1379,7 +1387,8 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
      */
 
     // Get breadcrumb trail
-    $trail = $breadcrumb->getTrail();
+    // Stock Zen Cart 1.5.6 and 1.5.7 expose the trail as a public array.
+    $trail = is_callable([$breadcrumb, "getTrail"]) ? $breadcrumb->getTrail() : ($breadcrumb->_trail ?? []);
 
     // Build normalized breadcrumb list
     $items = [];
@@ -1427,7 +1436,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
         }
 ?>
 <script title="SuperData: schemaBreadcrumb" type="application/ld+json">
-<?= json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
+<?= json_encode($breadcrumbSchema, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
 </script>
 <?php
     } // end breadcrumb
@@ -1471,7 +1480,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
         $contactSchema = sdata_clean_schema($contactSchema);
 ?>
 <script title="SuperData: schemaContactPage" type="application/ld+json">
-<?= json_encode($contactSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
+<?= json_encode($contactSchema, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
 </script>
 <?php
     } // end contact us.
@@ -1497,7 +1506,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
         $itemListSchema = sdata_clean_schema($itemListSchema);
 ?>
 <script title="SuperData: schemaItemList" type="application/ld+json">
-<?= json_encode($itemListSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
+<?= json_encode($itemListSchema, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
 </script>
 <?php
     }
@@ -1531,7 +1540,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
             ]
 ?>
 <script title="SuperData: schemaWebSite" type="application/ld+json">
-<?= json_encode($webSiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
+<?= json_encode($webSiteSchema, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
 </script>
 <?php
         $webPageSchema['description'] = META_TAG_DESCRIPTION;
@@ -1552,12 +1561,12 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
             'name' => sdata_truncate($product_name, PLUGIN_SUPERDATA_MAX_NAME),
             'url' => htmlspecialchars_decode($canonicalLink),
             'image' => $image,
-            'description' => sdata_truncate($description, PLUGIN_SUPERDATA_MAX_DESCRIPTION),
+            'description' => sdata_truncate($description, PLUGIN_SUPERDATA_MAX_DESCRIPTION, 5000),
             'sku' => $product_base_sku,
             'weight' => [
                 '@type' => 'QuantitativeValue',
                 'value' => sdata_decimal_value($weight),
-                'unitCode' => ((SHIPPING_WEIGHT_UNITS === 'kgs') ? 'KGM' : 'LBR'),
+                'unitCode' => $sdWeightCode,
             ],
             'brand' => [
                 '@type' => 'Brand',
@@ -1605,7 +1614,6 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
 
                 case 'posm':
                     // POSM: multiple offers, one per attribute
-                    $productSchema['__comment'] = 'attribute stock handling:' . $attribute_stock_handler;
 
                     $offers = [];
 
@@ -1622,9 +1630,9 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
                                                     ? $weight + $product_attribute['weight']
                                                     : $weight
                                             ),
-                                'unitCode' => ((SHIPPING_WEIGHT_UNITS === 'kgs') ? 'KGM' : 'LBR'),
+                                'unitCode' => $sdWeightCode,
                             ],
-                            'priceCurrency' => PLUGIN_SUPERDATA_PRICE_CURRENCY,
+                            'priceCurrency' => $sdCurrency,
                             'availability' => $product_attribute['stock'] > 0
                                 ? $itemAvailability['InStock']
                                 : $oosItemAvailability,
@@ -1655,11 +1663,10 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
 
                 default:
                     // Default Zen Cart attribute pricing
-                    $productSchema['__comment'] = 'attribute stock handling default:' . $attribute_stock_handler;
 
                     $offer = [
                         'url' => htmlspecialchars_decode($canonicalLink),
-                        'priceCurrency' => DEFAULT_CURRENCY,
+                        'priceCurrency' => $sdCurrency,
                         'itemCondition' => 'https://schema.org/' . $itemCondition[PLUGIN_SUPERDATA_FOG_PRODUCT_CONDITION],
                         'availability' => ($product_base_stock > 0 ? $itemAvailability['InStock'] : $oosItemAvailability),
                         'seller' => [
@@ -1707,7 +1714,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
                 '@type' => 'Offer',
                 'price' => number_format((float)$product_base_displayed_price, $decimal_places, '.', ''),
                 'url' => htmlspecialchars_decode($canonicalLink),
-                'priceCurrency' => PLUGIN_SUPERDATA_PRICE_CURRENCY,
+                'priceCurrency' => $sdCurrency,
                 'itemCondition' => 'https://schema.org/' . $itemCondition[PLUGIN_SUPERDATA_FOG_PRODUCT_CONDITION],
                 'availability' => ($product_base_stock > 0 ? $itemAvailability['InStock'] : $oosItemAvailability),
                 'seller' => [
@@ -1792,10 +1799,13 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
         }
 
         // Remove empty schema entries
+        if ((int)$sdProductInfo->fields['product_is_call'] === 1) {
+            unset($productSchema['offers']);
+        }
         $productSchema = sdata_clean_schema($productSchema);
 ?>
 <script title="SuperData: schemaProduct" type="application/ld+json">
-<?= json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
+<?= json_encode($productSchema, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
 </script>
 <?php
 // add product details to webpage schema
@@ -1806,7 +1816,7 @@ $webPageSchema['about'] = $productSchema;
 // output web page schema
 ?>
 <script title="SuperData: schemaWebPage" type="application/ld+json">
-<?= json_encode($webPageSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
+<?= json_encode($webPageSchema, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL; ?>
 </script>
 <?php
 }
@@ -1946,8 +1956,10 @@ if (PLUGIN_SUPERDATA_FOG_ENABLE === 'true') {
 <?php
         }
 ?>
+<?php if ((int)$sdProductInfo->fields['product_is_call'] !== 1) { ?>
     <meta property="product:price:amount" content="<?= $product_base_displayed_price ?>">
-    <meta property="product:price:currency" content="<?= htmlentities(PLUGIN_SUPERDATA_PRICE_CURRENCY, ENT_QUOTES, CHARSET, false) ?>">
+    <meta property="product:price:currency" content="<?= htmlentities($sdCurrency, ENT_QUOTES, CHARSET, false) ?>">
+<?php } ?>
     <meta property="product:product_link" content="<?= $canonicalLink ?>">
     <meta property="product:retailer" content="<?= !empty(PLUGIN_SUPERDATA_FOG_APPID) ? htmlentities(PLUGIN_SUPERDATA_FOG_APPID, ENT_QUOTES, CHARSET, false) : HTTP_SERVER . DIR_WS_CATALOG ?>">
     <meta property="product:retailer_category" content="<?= htmlentities($category_name) ?>">

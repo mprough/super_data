@@ -1,8 +1,8 @@
 # SuperData configuration reference
 
-Current source: SuperData **3.0.20**. Settings appear under **Admin > Configuration > SuperData**. This is a list of the settings installed by the current Plugin Manager package, in admin sort order. Blank defaults are shown as `empty`. Your store's saved values are not overwritten by this reference.
+Current source: SuperData **3.1.0**. Settings appear under **Admin > Configuration > SuperData**. This is a list of the settings installed by the current Plugin Manager package, in admin sort order. Blank defaults are shown as `empty`. Your store's saved values are not overwritten by this reference.
 
-The source of truth is [`files/zc_plugins/SuperData/v3.0.20/Installer/ScriptedInstaller.php`](../files/zc_plugins/SuperData/v3.0.20/Installer/ScriptedInstaller.php), specifically the initial `INSERT IGNORE INTO configuration` block. The legacy installer is [`files/legacy/sql/install.sql`](../files/legacy/sql/install.sql). The latter currently omits the 25 settings for shipping zones 1–5; those are listed below as **Plugin Manager only**. Later migration and upgrade statements in the scripted installer update existing installations and are not additional settings.
+The source of truth is [`files/zc_plugins/SuperData/v3.1.0/Installer/ScriptedInstaller.php`](../files/zc_plugins/SuperData/v3.1.0/Installer/ScriptedInstaller.php), specifically the initial `INSERT IGNORE INTO configuration` block. The legacy installer is [`files/legacy/sql/install.sql`](../files/legacy/sql/install.sql). Both editions install all 25 shipping zone settings. Later migration and upgrade statements in the scripted installer update existing installations and are not additional settings.
 
 When releasing a new version, compare both installers' `configuration_key`, title, default, sort order, descriptions, and choices; update this page and the version above. Check settings added through upgrade SQL as well. Keep differences between installation methods explicit. This document records installation defaults, not a recommended configuration for every store.
 
@@ -10,7 +10,7 @@ When releasing a new version, compare both installers' `configuration_key`, titl
 
 | Admin label | Configuration key | Install default |
 | --- | --- | --- |
-| SuperData version | `PLUGIN_SUPERDATA_VERSION` | `3.0.20` |
+| SuperData version | `PLUGIN_SUPERDATA_VERSION` | `3.1.0` |
 | Enable SuperData generation | `PLUGIN_SUPERDATA_ENABLE` | `true` |
 | Enable Schema markup | `PLUGIN_SUPERDATA_SCHEMA_ENABLE` | `true` |
 | Enable Facebook-Open Graph markup | `PLUGIN_SUPERDATA_FOG_ENABLE` | `true` |
@@ -73,31 +73,31 @@ When releasing a new version, compare both installers' `configuration_key`, titl
 | Shipping rate mode | `PLUGIN_SUPERDATA_SHIPPING_RATE_MODE` | `RateTables` |
 | Shipping destination country | `PLUGIN_SUPERDATA_SHIPPING_COUNTRY` | `US` |
 | Shipping flat rate | `PLUGIN_SUPERDATA_SHIPPING_RATE` | `empty` |
-| Zone 1 rate type (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_METHOD_1` | `weight` |
-| Zone 1 country (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_COUNTRY_1` | `US` |
-| Zone 1 regions (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_REGIONS_1` | `empty` |
-| Zone 1 rates (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_RATES_1` | `empty` |
-| Zone 1 handling charge (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_HANDLING_1` | `0` |
-| Zone 2 rate type (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_METHOD_2` | `weight` |
-| Zone 2 country (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_COUNTRY_2` | `empty` |
-| Zone 2 regions (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_REGIONS_2` | `empty` |
-| Zone 2 rates (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_RATES_2` | `empty` |
-| Zone 2 handling charge (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_HANDLING_2` | `0` |
-| Zone 3 rate type (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_METHOD_3` | `weight` |
-| Zone 3 country (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_COUNTRY_3` | `empty` |
-| Zone 3 regions (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_REGIONS_3` | `empty` |
-| Zone 3 rates (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_RATES_3` | `empty` |
-| Zone 3 handling charge (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_HANDLING_3` | `0` |
-| Zone 4 rate type (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_METHOD_4` | `weight` |
-| Zone 4 country (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_COUNTRY_4` | `empty` |
-| Zone 4 regions (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_REGIONS_4` | `empty` |
-| Zone 4 rates (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_RATES_4` | `empty` |
-| Zone 4 handling charge (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_HANDLING_4` | `0` |
-| Zone 5 rate type (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_METHOD_5` | `weight` |
-| Zone 5 country (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_COUNTRY_5` | `empty` |
-| Zone 5 regions (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_REGIONS_5` | `empty` |
-| Zone 5 rates (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_RATES_5` | `empty` |
-| Zone 5 handling charge (Plugin Manager only) | `PLUGIN_SUPERDATA_ZONE_TABLE_HANDLING_5` | `0` |
+| Zone 1 rate type | `PLUGIN_SUPERDATA_ZONE_TABLE_METHOD_1` | `weight` |
+| Zone 1 country | `PLUGIN_SUPERDATA_ZONE_TABLE_COUNTRY_1` | `US` |
+| Zone 1 regions | `PLUGIN_SUPERDATA_ZONE_TABLE_REGIONS_1` | `empty` |
+| Zone 1 rates | `PLUGIN_SUPERDATA_ZONE_TABLE_RATES_1` | `empty` |
+| Zone 1 handling charge | `PLUGIN_SUPERDATA_ZONE_TABLE_HANDLING_1` | `0` |
+| Zone 2 rate type | `PLUGIN_SUPERDATA_ZONE_TABLE_METHOD_2` | `weight` |
+| Zone 2 country | `PLUGIN_SUPERDATA_ZONE_TABLE_COUNTRY_2` | `empty` |
+| Zone 2 regions | `PLUGIN_SUPERDATA_ZONE_TABLE_REGIONS_2` | `empty` |
+| Zone 2 rates | `PLUGIN_SUPERDATA_ZONE_TABLE_RATES_2` | `empty` |
+| Zone 2 handling charge | `PLUGIN_SUPERDATA_ZONE_TABLE_HANDLING_2` | `0` |
+| Zone 3 rate type | `PLUGIN_SUPERDATA_ZONE_TABLE_METHOD_3` | `weight` |
+| Zone 3 country | `PLUGIN_SUPERDATA_ZONE_TABLE_COUNTRY_3` | `empty` |
+| Zone 3 regions | `PLUGIN_SUPERDATA_ZONE_TABLE_REGIONS_3` | `empty` |
+| Zone 3 rates | `PLUGIN_SUPERDATA_ZONE_TABLE_RATES_3` | `empty` |
+| Zone 3 handling charge | `PLUGIN_SUPERDATA_ZONE_TABLE_HANDLING_3` | `0` |
+| Zone 4 rate type | `PLUGIN_SUPERDATA_ZONE_TABLE_METHOD_4` | `weight` |
+| Zone 4 country | `PLUGIN_SUPERDATA_ZONE_TABLE_COUNTRY_4` | `empty` |
+| Zone 4 regions | `PLUGIN_SUPERDATA_ZONE_TABLE_REGIONS_4` | `empty` |
+| Zone 4 rates | `PLUGIN_SUPERDATA_ZONE_TABLE_RATES_4` | `empty` |
+| Zone 4 handling charge | `PLUGIN_SUPERDATA_ZONE_TABLE_HANDLING_4` | `0` |
+| Zone 5 rate type | `PLUGIN_SUPERDATA_ZONE_TABLE_METHOD_5` | `weight` |
+| Zone 5 country | `PLUGIN_SUPERDATA_ZONE_TABLE_COUNTRY_5` | `empty` |
+| Zone 5 regions | `PLUGIN_SUPERDATA_ZONE_TABLE_REGIONS_5` | `empty` |
+| Zone 5 rates | `PLUGIN_SUPERDATA_ZONE_TABLE_RATES_5` | `empty` |
+| Zone 5 handling charge | `PLUGIN_SUPERDATA_ZONE_TABLE_HANDLING_5` | `0` |
 | Shipping handling time minimum | `PLUGIN_SUPERDATA_HANDLING_MIN_DAYS` | `0` |
 | Shipping handling time maximum | `PLUGIN_SUPERDATA_HANDLING_MAX_DAYS` | `1` |
 | Shipping transit time minimum | `PLUGIN_SUPERDATA_TRANSIT_MIN_DAYS` | `2` |
@@ -114,7 +114,7 @@ When releasing a new version, compare both installers' `configuration_key`, titl
 | Limit - Product Name | `PLUGIN_SUPERDATA_MAX_NAME` | `150` |
 | Limit - Product Description | `PLUGIN_SUPERDATA_MAX_DESCRIPTION` | `5000` |
 | Reviews - Default Review Date | `PLUGIN_SUPERDATA_REVIEW_DEFAULT_DATE` | `2020-09-23 13:48:39` |
-| No Review - Add One? | `PLUGIN_SUPERDATA_REVIEW_USE_DEFAULT` | `true` |
+| No Review - Add One? | `PLUGIN_SUPERDATA_REVIEW_USE_DEFAULT` | `false` |
 | No Review - Average Rating | `PLUGIN_SUPERDATA_REVIEW_DEFAULT_VALUE` | `4` |
 
 ## Returns

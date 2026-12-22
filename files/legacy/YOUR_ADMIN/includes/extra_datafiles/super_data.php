@@ -6,13 +6,13 @@ if (!defined('IS_ADMIN_FLAG') || IS_ADMIN_FLAG !== true) {
 /**
  * SuperData admin menu language definition for Zen Cart 1.5.6/1.5.7.
  *
- * @license GNU General Public License v2.0
+ * @license GNU General Public License (see LICENSE)
  */
 if (!defined('IS_ADMIN_FLAG')) {
     die('Illegal Access');
 }
 
-define('BOX_CONFIGURATION_SUPER_DATA', 'SuperData v3.0.20');
+define('BOX_CONFIGURATION_SUPER_DATA', 'SuperData v3.1.0');
 
 if (!function_exists('superdata_cfg_pull_down_country_of_origin')) {
     function superdata_cfg_pull_down_country_of_origin($countriesId, $key = ''): string
