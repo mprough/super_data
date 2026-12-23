@@ -11,7 +11,7 @@ if (!defined('IS_ADMIN_FLAG') || IS_ADMIN_FLAG !== false) {
  *
  * @author: torvista
  * @link: https://github.com/torvista/Zen_Cart-Structured_Data
- * @license GNU General Public License (see LICENSE)
+ * @license GNU General Public License v2.0 (see LICENSE)
  * @version super_data_jscript.php 16 August 2026 torvista
  */
 
@@ -278,12 +278,21 @@ function sdata_get_product_country_of_origin(int $productId): array
 
 function sdata_prepare_string($string): string
 {
-    $string = html_entity_decode(trim($string), ENT_COMPAT, CHARSET);//convert HTML entities to characters
+    if ($string === null) {
+        return '';
+    }
+    $string = html_entity_decode(trim((string)$string), ENT_COMPAT, CHARSET);//convert HTML entities to characters
     $string = str_replace('</p>', '</p> ', $string); // add a space to separate text when tags are removed
     $string = str_replace('<br>', '<br> ', $string); // add a space to separate text when tags are removed
     $string = strip_tags($string);//remove html tags
     $string = str_replace(["\r\n", "\n", "\r"], '', $string); // remove LF, CR
     return preg_replace('/\s+/', ' ', $string); // remove multiple spaces
+}
+
+function sdata_reviewer_name($name): string
+{
+    $display = trim(sdata_prepare_string($name));
+    return $display === '' ? 'Anonymous' : explode(' ', $display, 2)[0];
 }
 
 /** Limit the original text before encoding JSON so surrogate pairs stay intact. */
@@ -496,7 +505,7 @@ switch ($page_type) {
         $description = sdata_prepare_string($description);
         // NOTE: kept unescaped here (like $description/$category_name elsewhere in this file) -
         // it's HTML-escaped once, at each point it's actually echoed into an attribute, below.
-        $title = STORE_NAME . ' - ' . $product_name;
+        $title = sdata_prepare_string(STORE_NAME) . ' - ' . $product_name;
         $weight = (float)($sdProductInfo->fields['products_weight'] === '0' ? PLUGIN_SUPERDATA_DEFAULT_WEIGHT : $sdProductInfo->fields['products_weight']);
         $tax_class_id = (int)$sdProductInfo->fields['products_tax_class_id'];
         $product_priced_by_attributes = zen_get_products_price_is_priced_by_attributes($product_id);
@@ -1247,7 +1256,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
         '@type' => $organization_type,
 
         // Core fields
-        'name' => PLUGIN_SUPERDATA_LOCAL_BUSINESS_NAME ?: PLUGIN_SUPERDATA_LEGAL_NAME ?: STORE_NAME,
+        'name' => sdata_prepare_string(PLUGIN_SUPERDATA_LOCAL_BUSINESS_NAME ?: PLUGIN_SUPERDATA_LEGAL_NAME ?: STORE_NAME),
         'legalName' => PLUGIN_SUPERDATA_LEGAL_NAME,
         'description' => sdata_prepare_string(PLUGIN_SUPERDATA_DESCRIPTION),
         'url' => HTTP_SERVER,
@@ -1520,7 +1529,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
         'url' => htmlspecialchars_decode($canonicalLink),
         'isPartOf' => [
             '@type' => "WebSite",
-            'name' => PLUGIN_SUPERDATA_LOCAL_BUSINESS_NAME ?: PLUGIN_SUPERDATA_LEGAL_NAME ?: STORE_NAME,
+            'name' => sdata_prepare_string(PLUGIN_SUPERDATA_LOCAL_BUSINESS_NAME ?: PLUGIN_SUPERDATA_LEGAL_NAME ?: STORE_NAME),
             'url' => HTTP_SERVER
             ]
     ];
@@ -1530,7 +1539,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
         $webSiteSchema = [
             '@context' => 'https://schema.org',
             '@type' => 'WebSite',
-            'name' => PLUGIN_SUPERDATA_LOCAL_BUSINESS_NAME ?: PLUGIN_SUPERDATA_LEGAL_NAME ?: STORE_NAME,
+            'name' => sdata_prepare_string(PLUGIN_SUPERDATA_LOCAL_BUSINESS_NAME ?: PLUGIN_SUPERDATA_LEGAL_NAME ?: STORE_NAME),
             'url' => HTTP_SERVER,
             'potentialAction' => [
                 '@type' => 'SearchAction',
@@ -1572,7 +1581,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
                 '@type' => 'Brand',
                 'name' => (isset($manufacturer_name) && trim($manufacturer_name) !== '')
                     ? $manufacturer_name
-                    : (defined('STORE_NAME') ? STORE_NAME : ''),
+                    : (defined('STORE_NAME') ? sdata_prepare_string(STORE_NAME) : ''),
             ],
             'category' => $category_name,
         ];
@@ -1671,7 +1680,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
                         'availability' => ($product_base_stock > 0 ? $itemAvailability['InStock'] : $oosItemAvailability),
                         'seller' => [
                             '@type' => 'Organization',
-                            'name' => STORE_NAME,
+                            'name' => sdata_prepare_string(STORE_NAME),
                         ],
                     ];
 
@@ -1719,7 +1728,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
                 'availability' => ($product_base_stock > 0 ? $itemAvailability['InStock'] : $oosItemAvailability),
                 'seller' => [
                         '@type' => 'Organization',
-                        'name' => STORE_NAME,
+                        'name' => sdata_prepare_string(STORE_NAME),
                     ],
             ];
 
@@ -1783,7 +1792,7 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
                         '@type' => 'Review',
                         'author' => [
                             '@type' => 'Person',
-                            'name' => strtok($review['customersName'], ' '),
+                            'name' => sdata_reviewer_name($review['customersName'] ?? null),
                         ],
                         'reviewBody' => ($review['reviewsText'] ?: 'Reviewer did not leave a written comment.'),
                         'datePublished'=> substr($review['dateAdded'], 0, 10),
@@ -1942,7 +1951,7 @@ if (PLUGIN_SUPERDATA_FOG_ENABLE === 'true') {
     <meta property="product:brand" content="<?= htmlentities(
                     (isset($manufacturer_name) && trim($manufacturer_name) !== '')
                         ? $manufacturer_name
-                        : (defined('STORE_NAME') ? STORE_NAME : ''),
+                        : (defined('STORE_NAME') ? sdata_prepare_string(STORE_NAME) : ''),
                     ENT_QUOTES,
                     CHARSET,
                     false

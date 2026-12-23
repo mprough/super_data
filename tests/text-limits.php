@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
+define('CHARSET', 'UTF-8');
 $source = file_get_contents($argv[1]);
-$start = strpos($source, 'function sdata_truncate(');
+$start = strpos($source, 'function sdata_prepare_string(');
 $end = strpos($source, '/** display variable', $start);
 eval(substr($source, $start, $end - $start));
 function verifyText($actual, $expected) {
@@ -23,4 +24,14 @@ verifyText(sdata_truncate('0', ''), '0');
 verifyText(sdata_truncate("a\xffb", 3), "a�b");
 verifyText(sdata_truncate('😀ñ中文', 2), '😀ñ');
 verifyText(sdata_truncate('😀ñ中文', 4), '😀ñ中文');
-echo "284 text checks passed\n";
+
+
+verifyText(sdata_prepare_string(null), '');
+verifyText(sdata_prepare_string(0), '0');
+verifyText(sdata_prepare_string('Stoke &amp; Trent'), 'Stoke & Trent');
+foreach ([null, '', '   ', '<b></b>'] as $name) {
+    verifyText(sdata_reviewer_name($name), 'Anonymous');
+}
+verifyText(sdata_reviewer_name('  José Smith'), 'José');
+verifyText(sdata_reviewer_name('0'), '0');
+echo "Text, reviewer and length checks passed\n";

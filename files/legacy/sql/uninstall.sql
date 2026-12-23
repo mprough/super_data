@@ -1,4 +1,4 @@
-# SuperData 3.1.0 legacy uninstaller
+# SuperData 3.1.1 legacy uninstaller
 # This removes SuperData's settings. It does not remove former PLUGIN_SDATA_* settings.
 
 DELETE FROM admin_pages_to_profiles WHERE page_key = 'configSuperData';

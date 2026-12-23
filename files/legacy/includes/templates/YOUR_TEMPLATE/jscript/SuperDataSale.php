@@ -1,4 +1,5 @@
 <?php
+// SPDX-License-Identifier: GPL-2.0-only
 declare(strict_types=1);
 if (!defined('IS_ADMIN_FLAG') || IS_ADMIN_FLAG !== false) {
     die('Illegal Access');

@@ -1,12 +1,10 @@
 # SuperData for Zen Cart
 
-[Zen Cart 2.x ZIP](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-v3.1.0.zip) | [Zen Cart 1.5.6 and 1.5.7 ZIP](https://raw.githubusercontent.com/mprough/super_data/master/dist/SuperData-Legacy-v3.1.0.zip)
+[Super Data Markup in the Zen Cart Plugins Library](https://www.zen-cart.com/plugins/super-data-markup-vb1984)
 
-SuperData adds modern, Google-ready structured data to Zen Cart. It generates Product and Offer JSON-LD, business identity markup, breadcrumbs, Facebook Open Graph metadata, and Twitter Cards without changing the visible product page.
+SuperData adds Product and Offer JSON-LD, business details, breadcrumbs, Facebook Open Graph metadata and Twitter Cards to Zen Cart without changing the visible product page.
 
-Current version: **3.1.0**
-
-For the newest version, fixes, and downloads, check the [SuperData GitHub repository](https://github.com/mprough/super_data). Updates can appear on GitHub before the Zen Cart Plugin Library completes its approval process.
+Current source version: **3.1.1**
 
 SuperData is the modern continuation of the original 09 Apr 2015 **Super Data Markup** plugin, created by [PRO-Webs](https://pro-webs.net/). Version 3 brings PRO-Webs' original work and the project's subsequent community development together in one maintained package for current and legacy Zen Cart stores.
 
@@ -48,20 +46,20 @@ SuperData supports simple products, products priced by attributes, attribute pri
 
 | Package | Zen Cart | PHP | Installation method |
 | --- | --- | --- | --- |
-| Plugin Manager | 2.0.x, 2.1.x, 2.2.x | 7.4 through 8.5 | Admin > Modules > Plugin Manager |
+| Plugin Manager | 2.0.x, 2.1.x, 2.2.x | 8.0 through 8.6 | Admin > Modules > Plugin Manager |
 | Legacy | 1.5.6, 1.5.7 | 7.3 through 8.5 | Template files and SQL patch |
 
 The Plugin Manager manifest declares the Zen Cart 2.0, 2.1, and 2.2 families. The legacy edition deliberately avoids PHP 8-only syntax and functions.
 
-PHP 8.6 is an additional test target with Zen Cart 2.2.3. Use a PHP version supported by your Zen Cart release.
+Use a PHP version supported by your Zen Cart release. The PHP range covers the family as a whole.
 
 Always test on a development copy first. Back up the store files and database before installing, upgrading, or removing any plugin.
 
 ## Package layout
 
-Both editions are v3.1.0. Choose one package for your Zen Cart version. In the combined distribution, enter the matching version folder before following the paths below. Never upload both editions.
+Both editions are v3.1.1. Choose one package for your Zen Cart version. In the combined distribution, enter the matching version folder before following the paths below. Never upload both editions.
 
-For Zen Cart 2.x upgrades, back up the store and database. Upload `files/zc_plugins/SuperData/v3.1.0/` alongside the installed version under `zc_plugins/SuperData/`. Select **Upgrade** in Plugin Manager. Verify saved settings before removing the prior folder.
+For Zen Cart 2.x upgrades, back up the store and database. Upload `files/zc_plugins/SuperData/v3.1.1/` alongside the installed version under `zc_plugins/SuperData/`. Select **Upgrade** in Plugin Manager. Verify saved settings before removing the prior folder.
 
 ## Install on Zen Cart 2.x
 
@@ -69,7 +67,7 @@ For Zen Cart 2.x upgrades, back up the store and database. Upload `files/zc_plug
 2. Copy the contents of `files/zc_plugins` into the store's existing `zc_plugins` directory.
 3. Sign in to Zen Cart Admin.
 4. Open **Modules > Plugin Manager**.
-5. Locate **SuperData 3.1.0** and select **Install**.
+5. Locate **SuperData 3.1.1** and select **Install**.
 6. Open **Configuration > SuperData**.
 7. Review every store-specific value.
 8. Clear any template, page, opcode, or CDN cache.
@@ -149,7 +147,10 @@ Running both plugins can create duplicate Product, Organization, breadcrumb, Ope
 
 ## Upgrade an existing legacy installation
 
-From 3.0.18 or 3.0.20, upload both storefront files (including SuperDataSale.php) and the admin file. Run only `files/legacy/sql/upgrade_to_3.1.0.sql` in Tools > Install SQL Patches. Do not run install.sql on an existing store.
+Upload both storefront files (including SuperDataSale.php) and the admin file. Use Tools > Install SQL Patches for upgrades. Do not run install.sql on an existing store.
+
+- From 3.1.0, run only `files/legacy/sql/upgrade_to_3.1.1.sql`.
+- From 3.0.18 or 3.0.20, run `upgrade_to_3.1.0.sql` and then `upgrade_to_3.1.1.sql` from the same directory.
 
 From older releases, upload these three files and apply only the missing patches in order:
 
@@ -170,6 +171,7 @@ From older releases, upload these three files and apply only the missing patches
 15. `files/legacy/sql/upgrade_to_3.0.18.sql`
 16. `files/legacy/sql/upgrade_to_3.0.20.sql`
 17. `files/legacy/sql/upgrade_to_3.1.0.sql`
+18. `files/legacy/sql/upgrade_to_3.1.1.sql`
 
 The upgrade patches add missing settings and refresh Admin instructions without resetting existing values. Back up the database before applying them.
 
@@ -470,7 +472,7 @@ Enter a complete HTTPS URL under **Business Image** or **Logo**.
 
 ### Zen Cart 2.x
 
-Use **Modules > Plugin Manager** to uninstall SuperData. Remove package files only after Plugin Manager confirms the uninstall.
+Use **Modules > Plugin Manager** to uninstall SuperData. Remove package files only after Plugin Manager confirms the uninstall. The products_country_of_origin column and its data remain in the products table so other plugins can continue to use them.
 
 ### Legacy Zen Cart
 
@@ -485,7 +487,7 @@ Migration does not delete former `PLUGIN_SDATA_*` values, allowing rollback with
 
 The modern package follows the official [Zen Cart plugin documentation](https://docs.zen-cart.com/dev/plugins/):
 
-- complete, versioned fileset under `zc_plugins/SuperData/v3.1.0`
+- complete, versioned fileset under `zc_plugins/SuperData/v3.1.1`
 - `manifest.php` containing name, version, description, authors, Plugin Library ID, supported Zen Cart versions, changelog, and repository
 - class-based `Installer/ScriptedInstaller.php` for installation, upgrades, and uninstall
 - installer-only language definitions under `Installer/languages/english/main.php`
@@ -518,7 +520,7 @@ The historical listing remains at [Super Data Markup in the Zen Cart Plugins Lib
 
 In February 2017, torvista introduced Structured Data for Zen Cart. The author documented that it began with Super Data code plus reviews and breadcrumbs from Zen4All, then grew into a substantial rewrite producing Schema JSON-LD, Facebook Open Graph, and Twitter markup.
 
-The [Zen Cart support thread](https://www.zen-cart.com/threads/198512) records the public development history, testing, bug reports, and fixes.
+The [earlier Structured Data thread](https://www.zen-cart.com/threads/198512) records the public development history, testing, bug reports, and fixes.
 
 ### 2017 through 2024: community development
 
@@ -528,7 +530,7 @@ Development continued through image handling, reviews, MySQL and PHP compatibili
 
 The project became an encapsulated Plugin Manager package for modern Zen Cart. Version 2.1 expanded business types, Merchant Return Policy support, Schema values, configuration controls, JSON-LD coverage, and PHP 8 compatibility.
 
-Contributors across the project's life include PRO-Webs/mprough, torvista, Zen4All, ZenExpert, DrByte, lat9, and additional community members recorded in Git history.
+Contributors across the project's life include PRO-Webs/mprough, torvista, Zen4All, ZenExpert, DrByte, lat9, brittainmark, mc12345678, and additional community members recorded in Git history.
 
 ### 2026: SuperData version 3
 
@@ -546,12 +548,14 @@ Before reporting a software defect:
 4. Include Zen Cart version, PHP version, template, product type, relevant settings, and the validator message.
 5. Remove passwords, tokens, private customer data, and private server paths.
 
-Use the [Zen Cart support thread](https://www.zen-cart.com/threads/198512) for community installation and usage support. Submit reproducible software defects through the [SuperData issue tracker](https://github.com/mprough/super_data/issues).
+See the [Super Data Markup listing](https://www.zen-cart.com/plugins/super-data-markup-vb1984) for support information. Submit reproducible software defects through the [SuperData issue tracker](https://github.com/mprough/super_data/issues).
 
 Store-specific installation, configuration, data repair, customization, and one-on-one support are separate professional services and are not included with the source-code download.
 
 ## License and warranty
 
-SuperData is distributed under the GNU General Public License. See `LICENSE` for the complete license text.
+SuperData is distributed under the GNU General Public License version 2 (GPL v2). See `LICENSE` for the complete license text.
+
+The shared Structured Data code carries GPL v2 file notices. The [upstream PHP sources](https://github.com/torvista/Zen_Cart-Structured_Data/tree/ada4c028b19ef58c1b4e64169a95f5c70b477116/files/zc_plugins/StructuredData/v2.1.0) include these notices in the manifest, installer, installer language file, admin menu, observer and storefront script. The upstream repository also contains a separate GPL v3 license file. This release follows the individual source notices, as did SuperData's PHP headers in 3.0.20.
 
 The software is provided without warranty. Back up the store, test away from production, and verify output against the store's actual products, shipping rules, return policy, and business information.
