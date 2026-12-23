@@ -6,7 +6,7 @@ SuperData adds Product and Offer JSON-LD, business details, breadcrumbs, Faceboo
 
 Current source version: **3.1.1**
 
-SuperData is the modern continuation of the original 09 Apr 2015 **Super Data Markup** plugin, created by [PRO-Webs](https://pro-webs.net/). Version 3 brings PRO-Webs' original work and the project's subsequent community development together in one maintained package for current and legacy Zen Cart stores.
+Melanie Prough of [PRO-Webs, Inc.](https://pro-webs.net/) created **Super Data Markup** for Zen Cart. The [original release history](https://github.com/mprough/super_data/blob/5de3680b429e8cf72cfe69e922ecac629d056f24/readme.txt#L53-L56) records the first beta on February 3, 2015 and version 1.1.0 on April 9, 2015. Version 3 brings PRO-Webs' original work and the project's subsequent community development together in one maintained package for current and legacy Zen Cart stores.
 
 The [configuration reference](docs/configuration-reference.md) lists every current admin setting, its configuration key, and its installation default.
 
