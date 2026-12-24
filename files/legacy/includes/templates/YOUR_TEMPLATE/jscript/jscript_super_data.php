@@ -496,8 +496,12 @@ if ($debug_sd) {
 switch ($page_type) {
     case 'product':
 
-        $product_id = (int)$sdProductInfo->fields['products_id'];
-        $product_name = sdata_prepare_string($sdProductInfo->fields['lang'][$language['code']]['products_name'] ?? $sdProductInfo->fields['products_name']);
+        $product_id = (int)($sdProductInfo->fields['products_id'] ?? $_GET['products_id'] ?? 0);
+        $product_name = sdata_prepare_string($sdProductInfo->fields['lang'][$language['code']]['products_name'] ?? $sdProductInfo->fields['products_name'] ?? '');
+        // Without a translated name, skip metadata before price and description lookups.
+        if ($product_id <= 0 || trim($product_name) === '') {
+            return;
+        }
 
         // Use a function instead of $product_info so the notifier in function zen_get_products_description gets parsed
         // TODO has description already been parsed/modified anyway?
@@ -800,10 +804,18 @@ switch ($page_type) {
         if ($listing_results->RecordCount() > 0) {
             $list_pos = 1;
             foreach ($listing_results as $item) {
-                $sql_extra = "SELECT products_image, products_model
-                              FROM " . TABLE_PRODUCTS . "
-                              WHERE products_id = " . (int)$item['products_id'];
+                // Listing queries can omit the name. Use the existing image lookup
+                // to require a translation without invoking the core language fallback.
+                $sql_extra = "SELECT p.products_image, p.products_model, pd.products_name
+                              FROM " . TABLE_PRODUCTS . " p
+                              JOIN " . TABLE_PRODUCTS_DESCRIPTION . " pd ON pd.products_id = p.products_id
+                              WHERE pd.language_id = " . (int)$_SESSION['languages_id'] . "
+                              AND p.products_id = " . (int)$item['products_id'];
                 $extra_info = $db->Execute($sql_extra);
+                $prod_name = trim((string)($item['products_name'] ?? $extra_info->fields['products_name'] ?? ''));
+                if ($extra_info->EOF || $prod_name === '') {
+                    continue;
+                }
 
                 // use data from the lookup, fallback to empty string
                 $prod_image = $extra_info->fields['products_image'] ?? '';
@@ -812,7 +824,6 @@ switch ($page_type) {
                 $item_image_url = ($prod_image !== '')
                     ? HTTP_SERVER . DIR_WS_CATALOG . DIR_WS_IMAGES . $prod_image
                     : $image_default_facebook;
-                $prod_name = $item['products_name'] ?? zen_get_products_name((int)$item['products_id']);
                 $listing_schema[] = sdata_set_listItem($list_pos, $item_link, $prod_name, $item_image_url);
                 $list_pos++;
             }
@@ -1257,12 +1268,12 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
 
         // Core fields
         'name' => sdata_prepare_string(PLUGIN_SUPERDATA_LOCAL_BUSINESS_NAME ?: PLUGIN_SUPERDATA_LEGAL_NAME ?: STORE_NAME),
-        'legalName' => PLUGIN_SUPERDATA_LEGAL_NAME,
+        'legalName' => sdata_prepare_string(PLUGIN_SUPERDATA_LEGAL_NAME),
         'description' => sdata_prepare_string(PLUGIN_SUPERDATA_DESCRIPTION),
         'url' => HTTP_SERVER,
         'logo' => PLUGIN_SUPERDATA_LOGO,
-        'email' => PLUGIN_SUPERDATA_EMAIL,
-        'telephone' => PLUGIN_SUPERDATA_TELEPHONE,
+        'email' => sdata_prepare_string(PLUGIN_SUPERDATA_EMAIL),
+        'telephone' => sdata_prepare_string(PLUGIN_SUPERDATA_TELEPHONE),
         'faxNumber' => PLUGIN_SUPERDATA_FAX,
 
         // Identifiers
@@ -1273,18 +1284,18 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
         // Address
         'address' => [
             '@type' => 'PostalAddress',
-            'streetAddress' => PLUGIN_SUPERDATA_STREET_ADDRESS,
-            'addressLocality' => PLUGIN_SUPERDATA_LOCALITY,
-            'addressRegion' => PLUGIN_SUPERDATA_REGION,
-            'postalCode' => PLUGIN_SUPERDATA_POSTALCODE,
-            'addressCountry' => PLUGIN_SUPERDATA_COUNTRYNAME,
+            'streetAddress' => sdata_prepare_string(PLUGIN_SUPERDATA_STREET_ADDRESS),
+            'addressLocality' => sdata_prepare_string(PLUGIN_SUPERDATA_LOCALITY),
+            'addressRegion' => sdata_prepare_string(PLUGIN_SUPERDATA_REGION),
+            'postalCode' => sdata_prepare_string(PLUGIN_SUPERDATA_POSTALCODE),
+            'addressCountry' => sdata_prepare_string(PLUGIN_SUPERDATA_COUNTRYNAME),
         ],
 
         // Contact point
         'contactPoint' => [
             [
                 '@type' => 'ContactPoint',
-                'telephone' => PLUGIN_SUPERDATA_TELEPHONE,
+                'telephone' => sdata_prepare_string(PLUGIN_SUPERDATA_TELEPHONE),
                 'contactType' => 'customer service',
             ]
         ],
@@ -1874,7 +1885,10 @@ if (PLUGIN_SUPERDATA_FOG_ENABLE === 'true') {
     <meta property="og:image" content="<?= $image ?>">
     <meta property="og:image:url" content="<?= $image ?>">
 <?php
-    if (is_readable(str_replace(HTTP_SERVER . DIR_WS_CATALOG, '', $image))) {
+    if (preg_match('/[.]svg(?:[?#]|$)/i', $image)) {
+        echo '<meta property="og:image:type" content="image/svg+xml">' . PHP_EOL;
+        echo '<meta property="og:image:alt" content="' . htmlentities($image_alt, ENT_QUOTES, CHARSET, false) . '">' . PHP_EOL;
+    } elseif (is_readable(str_replace(HTTP_SERVER . DIR_WS_CATALOG, '', $image))) {
         $image_info = @getimagesize(str_replace(HTTP_SERVER . DIR_WS_CATALOG, '', $image));
 //log the problem for correction
         if ($image_info === false) {

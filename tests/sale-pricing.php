@@ -4,7 +4,7 @@ define('IS_ADMIN_FLAG', false);
 $legacy = ($argv[1] ?? '') === 'legacy';
 require dirname(__DIR__) . ($legacy
     ? '/files/legacy/includes/templates/YOUR_TEMPLATE/jscript/SuperDataSale.php'
-    : '/files/zc_plugins/SuperData/v3.1.1/catalog/includes/classes/SuperDataSale.php');
+    : '/files/zc_plugins/SuperData/v3.1.2/catalog/includes/classes/SuperDataSale.php');
 function checkSale($test, $reason) {
     if (!$test) { throw new RuntimeException($reason); }
 }

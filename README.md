@@ -1,12 +1,14 @@
 # SuperData for Zen Cart
 
-[Super Data Markup in the Zen Cart Plugins Library](https://www.zen-cart.com/plugins/super-data-markup-vb1984)
+[Super Data Markup in the Zen Cart Plugins Library](https://www.zen-cart.com/plugins/super-data-markup-vb1984) | [Official support thread](https://www.zen-cart.com/threads/207592)
 
 SuperData adds Product and Offer JSON-LD, business details, breadcrumbs, Facebook Open Graph metadata and Twitter Cards to Zen Cart without changing the visible product page.
 
-Current source version: **3.1.1**
+Current source version: **3.1.2**
 
 Melanie Prough of [PRO-Webs, Inc.](https://pro-webs.net/) created **Super Data Markup** for Zen Cart. The [original release history](https://github.com/mprough/super_data/blob/5de3680b429e8cf72cfe69e922ecac629d056f24/readme.txt#L53-L56) records the first beta on February 3, 2015 and version 1.1.0 on April 9, 2015. Version 3 brings PRO-Webs' original work and the project's subsequent community development together in one maintained package for current and legacy Zen Cart stores.
+
+If an imported product lacks a name in the shopper's language, SuperData skips that product in category markup. Add the missing translation to restore its product markup. Other translated items stay visible.
 
 The [configuration reference](docs/configuration-reference.md) lists every current admin setting, its configuration key, and its installation default.
 
@@ -57,9 +59,9 @@ Always test on a development copy first. Back up the store files and database be
 
 ## Package layout
 
-Both editions are v3.1.1. Choose one package for your Zen Cart version. In the combined distribution, enter the matching version folder before following the paths below. Never upload both editions.
+Both editions are v3.1.2. Choose one package for your Zen Cart version. In the combined distribution, enter the matching version folder before following the paths below. Never upload both editions.
 
-For Zen Cart 2.x upgrades, back up the store and database. Upload `files/zc_plugins/SuperData/v3.1.1/` alongside the installed version under `zc_plugins/SuperData/`. Select **Upgrade** in Plugin Manager. Verify saved settings before removing the prior folder.
+For Zen Cart 2.x upgrades, back up the store and database. Upload `files/zc_plugins/SuperData/v3.1.2/` alongside the installed version under `zc_plugins/SuperData/`. Select **Upgrade** in Plugin Manager. Verify saved settings before removing the prior folder.
 
 ## Install on Zen Cart 2.x
 
@@ -67,7 +69,7 @@ For Zen Cart 2.x upgrades, back up the store and database. Upload `files/zc_plug
 2. Copy the contents of `files/zc_plugins` into the store's existing `zc_plugins` directory.
 3. Sign in to Zen Cart Admin.
 4. Open **Modules > Plugin Manager**.
-5. Locate **SuperData 3.1.1** and select **Install**.
+5. Locate **SuperData 3.1.2** and select **Install**.
 6. Open **Configuration > SuperData**.
 7. Review every store-specific value.
 8. Clear any template, page, opcode, or CDN cache.
@@ -149,8 +151,9 @@ Running both plugins can create duplicate Product, Organization, breadcrumb, Ope
 
 Upload both storefront files (including SuperDataSale.php) and the admin file. Use Tools > Install SQL Patches for upgrades. Do not run install.sql on an existing store.
 
-- From 3.1.0, run only `files/legacy/sql/upgrade_to_3.1.1.sql`.
-- From 3.0.18 or 3.0.20, run `upgrade_to_3.1.0.sql` and then `upgrade_to_3.1.1.sql` from the same directory.
+- From 3.1.1, run only `files/legacy/sql/upgrade_to_3.1.2.sql`.
+- From 3.1.0, run `upgrade_to_3.1.1.sql` and then `upgrade_to_3.1.2.sql`.
+- From 3.0.18 or 3.0.20, run `upgrade_to_3.1.0.sql`, `upgrade_to_3.1.1.sql` and then `upgrade_to_3.1.2.sql` from the same directory.
 
 From older releases, upload these three files and apply only the missing patches in order:
 
@@ -172,6 +175,7 @@ From older releases, upload these three files and apply only the missing patches
 16. `files/legacy/sql/upgrade_to_3.0.20.sql`
 17. `files/legacy/sql/upgrade_to_3.1.0.sql`
 18. `files/legacy/sql/upgrade_to_3.1.1.sql`
+19. `files/legacy/sql/upgrade_to_3.1.2.sql`
 
 The upgrade patches add missing settings and refresh Admin instructions without resetting existing values. Back up the database before applying them.
 
@@ -487,7 +491,7 @@ Migration does not delete former `PLUGIN_SDATA_*` values, allowing rollback with
 
 The modern package follows the official [Zen Cart plugin documentation](https://docs.zen-cart.com/dev/plugins/):
 
-- complete, versioned fileset under `zc_plugins/SuperData/v3.1.1`
+- complete, versioned fileset under `zc_plugins/SuperData/v3.1.2`
 - `manifest.php` containing name, version, description, authors, Plugin Library ID, supported Zen Cart versions, changelog, and repository
 - class-based `Installer/ScriptedInstaller.php` for installation, upgrades, and uninstall
 - installer-only language definitions under `Installer/languages/english/main.php`
@@ -503,6 +507,8 @@ The modern package follows the official [Zen Cart plugin documentation](https://
 The legacy SQL files do not hard-code a database prefix. Each distributed edition is a complete installation and does not require an older download first.
 
 ## Project history
+
+The 2015 Super Data file headers credit Facebook Open Graph by Numinix (2014) as a starting point.
 
 SuperData has a longer history than the version 3 name suggests.
 
@@ -548,7 +554,7 @@ Before reporting a software defect:
 4. Include Zen Cart version, PHP version, template, product type, relevant settings, and the validator message.
 5. Remove passwords, tokens, private customer data, and private server paths.
 
-See the [Super Data Markup listing](https://www.zen-cart.com/plugins/super-data-markup-vb1984) for support information. Submit reproducible software defects through the [SuperData issue tracker](https://github.com/mprough/super_data/issues).
+For help, use the [Super Data Markup support thread](https://www.zen-cart.com/threads/207592). Submit reproducible software defects through the [SuperData issue tracker](https://github.com/mprough/super_data/issues).
 
 Store-specific installation, configuration, data repair, customization, and one-on-one support are separate professional services and are not included with the source-code download.
 

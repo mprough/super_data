@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-version_dir='files/zc_plugins/SuperData/v3.1.1'
+version_dir='files/zc_plugins/SuperData/v3.1.2'
 
 required=(
     'README.md'
@@ -18,7 +18,7 @@ required=(
     'files/legacy/YOUR_ADMIN/includes/extra_datafiles/super_data.php'
     'files/legacy/includes/templates/YOUR_TEMPLATE/jscript/jscript_super_data.php'
     'files/legacy/sql/install.sql'
-    'files/legacy/sql/upgrade_to_3.1.1.sql'
+    'files/legacy/sql/upgrade_to_3.1.2.sql'
     'files/legacy/sql/uninstall.sql'
 )
 
@@ -27,7 +27,7 @@ for file in "${required[@]}"; do
 done
 
 manifest="$version_dir/manifest.php"
-grep -Fq "'pluginVersion' => 'v3.1.1'" "$manifest"
+grep -Fq "'pluginVersion' => 'v3.1.2'" "$manifest"
 grep -Fq "'pluginName' => 'SuperData'" "$manifest"
 grep -Fq "'pluginAuthor' => 'PRO-Webs.net, torvista, Zen4All, ZenExpert'" "$manifest"
 grep -Fq "'pluginId' => 1984" "$manifest"
@@ -43,13 +43,13 @@ grep -Fq 'protected function getOrCreateConfigGroupId(' "$installer"
 grep -Fq 'public function deleteConfigurationGroup($group, bool $cascadeDeleteKeysToo = false): int' "$installer"
 grep -Fq 'protected function executeUninstall()' "$installer"
 grep -Fq 'executeInstallerSql(' "$installer"
-grep -Fq "'PLUGIN_SUPERDATA_VERSION', '3.1.1'" "$installer"
+grep -Fq "'PLUGIN_SUPERDATA_VERSION', '3.1.2'" "$installer"
 grep -Fq "PLUGIN_SUPERDATA_COUNTRY_OF_ORIGIN_DEFAULT" "$installer"
 grep -Fq "products_country_of_origin" "$installer"
 grep -Fq "array(\'RateTables\', \'Free\', \'FlatRate\')" "$installer"
-grep -Fq "define('BOX_CONFIGURATION_SUPER_DATA', 'SuperData v3.1.1')" \
-    "$version_dir/admin/includes/extra_datafiles/super_data_menu_name.php"
-grep -Fq "define('BOX_CONFIGURATION_SUPER_DATA', 'SuperData v3.1.1')" \
+grep -Fq "define('BOX_CONFIGURATION_SUPER_DATA', 'SuperData v3.1.2')" \
+    "$version_dir/admin/includes/classes/observers/auto.super_data_country_of_origin.php"
+grep -Fq "define('BOX_CONFIGURATION_SUPER_DATA', 'SuperData v3.1.2')" \
     'files/legacy/YOUR_ADMIN/includes/extra_datafiles/super_data.php'
 
 observer="$version_dir/catalog/includes/classes/observers/auto.super_data.php"
