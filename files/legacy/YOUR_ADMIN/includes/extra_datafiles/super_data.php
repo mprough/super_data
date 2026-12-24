@@ -4,7 +4,7 @@ if (!defined('IS_ADMIN_FLAG') || IS_ADMIN_FLAG !== true) {
     die('Illegal Access');
 }
 /**
- * SuperData admin menu language definition for Zen Cart 1.5.6/1.5.7.
+ * SuperData admin menu language definition for Zen Cart 1.5.6 through 1.5.8a.
  *
  * @license GNU General Public License v2.0 (see LICENSE)
  */

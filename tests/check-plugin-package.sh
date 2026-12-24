@@ -82,7 +82,7 @@ if grep -REin '(FROM|INTO|UPDATE|TABLE)[[:space:]]+zen_[A-Za-z0-9_]+' files/lega
 fi
 
 grep -Fq '## Install on Zen Cart 2.x' README.md
-grep -Fq '## Install on Zen Cart 1.5.6 or 1.5.7' README.md
+grep -Fq '## Install on Zen Cart 1.5.6, 1.5.7, 1.5.8 or 1.5.8a' README.md
 grep -Fq '## Stores with Google Product Search Feeder or Google Merchant Center Feeder' README.md
 grep -Fq '## Uninstall and rollback' README.md
 grep -Fq '## Project history' README.md

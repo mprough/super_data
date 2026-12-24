@@ -49,7 +49,7 @@ SuperData supports simple products, products priced by attributes, attribute pri
 | Package | Zen Cart | PHP | Installation method |
 | --- | --- | --- | --- |
 | Plugin Manager | 2.0.x, 2.1.x, 2.2.x | 8.0 through 8.6 | Admin > Modules > Plugin Manager |
-| Legacy | 1.5.6, 1.5.7 | 7.3 through 8.5 | Template files and SQL patch |
+| Legacy | 1.5.6, 1.5.7, 1.5.8, 1.5.8a | 7.3 through 8.5 | Template files and SQL patch |
 
 The Plugin Manager manifest declares the Zen Cart 2.0, 2.1, and 2.2 families. The legacy edition deliberately avoids PHP 8-only syntax and functions.
 
@@ -97,7 +97,7 @@ Do not enable both plugins at the same time. Running both storefront outputs can
 
 Uninstalling the old plugin before installing SuperData can remove the `PLUGIN_SDATA_*` values that SuperData is designed to migrate. SuperData uses its own `PLUGIN_SUPERDATA_*` settings, so uninstalling the old plugin after migration does not remove the new configuration.
 
-## Install on Zen Cart 1.5.6 or 1.5.7
+## Install on Zen Cart 1.5.6, 1.5.7, 1.5.8 or 1.5.8a
 
 ### Storefront files
 

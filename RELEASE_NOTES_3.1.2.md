@@ -5,4 +5,4 @@
 - Decode business contact fields for JSON-LD and skip raster dimension checks for SVG images.
 - Clarify the installed version setting and document legacy upgrades.
 
-Use Plugin Manager to upgrade the fully encapsulated Zen Cart 2.x edition. For Zen Cart 1.5.6 and 1.5.7, follow the legacy instructions in README.md. Version 1.5.8 is outside the declared range.
+Use Plugin Manager to upgrade the fully encapsulated Zen Cart 2.x edition. For Zen Cart 1.5.6, 1.5.7, 1.5.8 and 1.5.8a, follow the legacy instructions in README.md. The legacy edition now reads the protected breadcrumb trail in 1.5.8 and uses the public method in 1.5.8a.

@@ -1407,8 +1407,15 @@ if (PLUGIN_SUPERDATA_SCHEMA_ENABLE === 'true') {
      */
 
     // Get breadcrumb trail
-    // Stock Zen Cart 1.5.6 and 1.5.7 expose the trail as a public array.
-    $trail = is_callable([$breadcrumb, "getTrail"]) ? $breadcrumb->getTrail() : ($breadcrumb->_trail ?? []);
+    // 1.5.8a exposes getTrail(). In 1.5.8 the array is protected, while
+    // earlier versions expose it publicly. Read a snapshot without changing it.
+    if (is_callable([$breadcrumb, 'getTrail'])) {
+        $trail = $breadcrumb->getTrail();
+    } else {
+        $breadcrumbData = (array)$breadcrumb;
+        $trail = $breadcrumbData['_trail'] ?? $breadcrumbData["\0*\0_trail"] ?? [];
+        unset($breadcrumbData);
+    }
 
     // Build normalized breadcrumb list
     $items = [];

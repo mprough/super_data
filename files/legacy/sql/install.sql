@@ -1,4 +1,4 @@
-# SuperData 3.1.2 legacy installer for Zen Cart 1.5.6 and 1.5.7
+# SuperData 3.1.2 legacy installer for Zen Cart 1.5.6, 1.5.7 and 1.5.8 (including 1.5.8a)
 # Run with Admin > Tools > Install SQL Patches. Zen Cart applies the store prefix.
 
 INSERT INTO configuration_group
